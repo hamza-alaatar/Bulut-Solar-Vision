@@ -1,5 +1,5 @@
 import { expect, type Page } from '@playwright/test';
-import { bearingGap, openSection, openWith, test, virtualPose } from './fixtures';
+import { BRAKING_MS, bearingGap, openSection, openWith, test, virtualPose } from './fixtures';
 
 const controls = (page: Page) => page.getByRole('toolbar', { name: 'Presentation' });
 const control = (page: Page, name: string) => controls(page).getByRole('button', { name, exact: true });
@@ -101,6 +101,7 @@ test('LIVE: the farm follows the device during the camera flight, and a lost dev
   await expect(page.getByTestId('source')).toHaveText('LIVE');
   await expect(page.getByTestId('readings')).toContainText('Last received readings');
   await expect(page.getByTestId('tracking-state')).toContainText('On hold, no current data');
+  await page.waitForTimeout(BRAKING_MS);
   const held = await virtualPose(page);
   await page.waitForTimeout(2000);
   expect(await virtualPose(page)).toEqual(held);

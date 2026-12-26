@@ -9,6 +9,7 @@ import { WebSocketTransport } from '../core/transport/WebSocketTransport';
 import type { FrameStats } from '../scene/frameStats';
 import { advanceVirtualFarm, manualPose, motionConfig, virtualFarm } from '../scene/virtualFarm';
 import type { GraphicsStatus } from '../scene/webgl';
+import { PUBLIC_DEMO } from '../edition';
 import { SimulatedTransport } from '../simulation/SimulatedTransport';
 import { SCENARIOS, hasSun } from '../simulation/scenarios';
 import { VirtualSun, simulatedClock } from '../simulation/virtualSun';
@@ -52,6 +53,10 @@ interface Graphics {
   status: GraphicsStatus;
   renderer: string | null;
   stats: FrameStats | null;
+  /** The current page has no room for the 3D view, so nothing is drawn. */
+  resting: boolean;
+  /** Quality levels that Automatic gave up because the picture was too slow. */
+  eased: number;
 }
 
 interface LightDirections {
@@ -89,7 +94,8 @@ const closedDevice: Transport = {
 };
 
 function createTransport({ source, deviceAddress }: Settings, deviceEnabled: boolean): Transport | null {
-  if (source === 'SIMULATION') {
+  // The first condition also removes the code of the device connection from the public demo.
+  if (PUBLIC_DEMO || source === 'SIMULATION') {
     const current = () => useAppStore.getState().settings;
     return new SimulatedTransport(() => current().scenario, 1, {
       sun: virtualSun,
@@ -133,11 +139,11 @@ export const useAppStore = create<AppState>()((set, get) => ({
   tracking: describeTracking(initialTelemetry.status, null, virtualFarm.pose, motionConfig(initialSettings)),
   virtualPose: virtualFarm.pose,
   light: { estimate: null, sun: null, clock: null },
-  graphics: { status: 'starting', renderer: null, stats: null },
+  graphics: { status: 'starting', renderer: null, stats: null, resting: false, eased: 0 },
   cardsHidden: false,
   updateSettings(change) {
     const { settings: previous, tracking, deviceEnabled } = get();
-    const settings = { ...previous, ...change };
+    const settings: Settings = { ...previous, ...change, ...(PUBLIC_DEMO && { source: 'SIMULATION' }) };
     const settingsSaved = saveSettings(window.localStorage, settings);
     session.configure(trackingConfig(settings));
     set({ settings, settingsSaved });
@@ -173,8 +179,8 @@ export function startTelemetry(): () => void {
   session.use(createTransport(settings, deviceEnabled));
   const timer = setInterval(() => {
     const { graphics, settings: current, deviceEnabled: enabled } = useAppStore.getState();
-    // Without WebGL nothing else turns the farm. The compass and the readouts then still follow the light.
-    if (graphics.status === 'unavailable') advanceVirtualFarm(session.currentAnalysis(), motionConfig(current), UI_REFRESH_MS / 1000, manualPose(current));
+    // Without a 3D picture nothing else turns the farm. The compass and the readouts then still follow the light.
+    if (graphics.status === 'unavailable' || graphics.status === 'too-slow' || graphics.resting) advanceVirtualFarm(session.currentAnalysis(), motionConfig(current), UI_REFRESH_MS / 1000, manualPose(current));
     useAppStore.setState(refresh);
     const { status, packetRate } = useAppStore.getState().telemetry;
     recorder.tick(performance.now(), status, packetRate, current.source === 'LIVE' && !enabled);

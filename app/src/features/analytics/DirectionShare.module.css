@@ -76,7 +76,7 @@
   text-align: right;
 }
 
-@media (max-height: 820px), (max-width: 1499px) {
+@media (min-width: 1200px) and (max-height: 820px), (min-width: 1200px) and (max-width: 1499px) {
   .aside {
     display: none;
   }

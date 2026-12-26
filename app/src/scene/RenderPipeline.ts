@@ -63,10 +63,13 @@ export class RenderPipeline {
     renderer.setRenderTarget(this.picture);
     const { occlusion, bloom } = this;
     const screen = new PlaneGeometry(2, 2).deleteAttribute('normal');
-    const effects = new Group().add(
-      ...(occlusion ? [occlusion.gtaoMaterial, occlusion.pdMaterial, occlusion.copyMaterial, occlusion.blendMaterial] : []).map((material) => new Mesh(screen, material)),
-      ...(bloom ? [bloom.materialHighPassFilter, ...bloom.separableBlurMaterials, bloom.compositeMaterial, bloom.blendMaterial] : []).map((material) => new Mesh(screen, material)),
-    );
+    const passes = [
+      ...(occlusion ? [occlusion.gtaoMaterial, occlusion.pdMaterial, occlusion.copyMaterial, occlusion.blendMaterial] : []),
+      ...(bloom ? [bloom.materialHighPassFilter, ...bloom.separableBlurMaterials, bloom.compositeMaterial, bloom.blendMaterial] : []),
+    ].map((material) => new Mesh(screen, material));
+    const effects = new Group();
+    // The lighter profiles have no effects, and three.js reports an empty call as an error.
+    if (passes.length > 0) effects.add(...passes);
     const compiling = Promise.all([renderer.compileAsync(scene, camera), renderer.compileAsync(effects, camera)]);
     renderer.setRenderTarget(null);
     await compiling;

@@ -14,6 +14,8 @@ interface ViewState {
   request: number;
   /** Which part of the window the current page leaves free for the scene. */
   layout: SceneLayout;
+  /** Pixels at the top of the picture that the title covers on small screens. */
+  head: number;
   selected: string | null;
   hovered: string | null;
   /** Shot of the cinematic camera. Kept while the user looks around by hand. */
@@ -39,6 +41,7 @@ export const useViewStore = create<ViewState>()((set) => ({
   active: 'overview',
   request: 0,
   layout: 'overview',
+  head: 0,
   selected: null,
   hovered: null,
   stop: 'farm',

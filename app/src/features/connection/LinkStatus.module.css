@@ -28,7 +28,7 @@
   list-style: none;
 }
 
-@media (max-height: 820px), (max-width: 1499px) {
+@media (min-width: 1200px) and (max-height: 820px), (min-width: 1200px) and (max-width: 1499px) {
   .advice {
     padding: 6px 10px 7px;
     font-size: 12px;

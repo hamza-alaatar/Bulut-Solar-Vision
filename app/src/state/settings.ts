@@ -2,7 +2,9 @@ import { RATED_POWER } from '../core/power/powerModel';
 import { LDR_MAX, LDR_MIN } from '../core/protocol/schema';
 import { DEFAULT_TRACKING_CONFIG, type Quad, type TrackingConfig } from '../core/tracking/lightAnalysis';
 import { DEFAULT_DEVICE_ADDRESS, parseDeviceAddress } from '../core/transport/deviceAddress';
+import type { DataSource } from '../core/transport/types';
 import { z } from '../core/zod';
+import { PUBLIC_DEMO } from '../edition';
 import { FARM_SIZES, type FarmSize } from '../scene/farmLayout';
 import { QUALITY_SETTINGS, type QualitySetting } from '../scene/quality';
 import { SCENARIOS, type ScenarioId } from '../simulation/scenarios';
@@ -21,8 +23,11 @@ export const HISTORY_WINDOWS = [30, 60, 300, 600] as const;
 /** The longest one equals the capacity of the session recorder. */
 export const ANALYTICS_WINDOWS = [60, 300, 600, 1800] as const;
 
+/** The public demo knows one source, so a stored LIVE has no meaning there. */
+const SOURCES: [DataSource, ...DataSource[]] = PUBLIC_DEMO ? ['SIMULATION'] : ['LIVE', 'SIMULATION'];
+
 const settingsSchema = z.object({
-  source: z.enum(['LIVE', 'SIMULATION']),
+  source: z.enum(SOURCES),
   /** Empty until the user enters one. There is no default device address. */
   deviceAddress: z.string().refine((value) => parseDeviceAddress(value).ok),
   scenario: z.enum(scenarioIds),

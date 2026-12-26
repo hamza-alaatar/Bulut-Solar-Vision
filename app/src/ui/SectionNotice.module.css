@@ -6,3 +6,9 @@
   margin: 0;
   color: var(--text-secondary);
 }
+
+@media (max-width: 1199px) {
+  .card {
+    width: auto;
+  }
+}

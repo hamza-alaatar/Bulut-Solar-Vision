@@ -1,8 +1,10 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { DEFAULT_DEVICE_ADDRESS, parseDeviceAddress } from '../../core/transport/deviceAddress';
 import type { DataSource } from '../../core/transport/types';
+import { PUBLIC_DEMO } from '../../edition';
 import { FARM_SIZES, type FarmSize } from '../../scene/farmLayout';
-import { QUALITY_SETTINGS, resolveQuality } from '../../scene/quality';
+import { QUALITY_SETTINGS } from '../../scene/quality';
+import { useQualityLevel } from '../../scene/useQualityLevel';
 import { useViewStore } from '../../scene/viewStore';
 import { isLowPowerRenderer, shortRendererName } from '../../scene/webgl';
 import { useAppStore } from '../../state/appStore';
@@ -13,6 +15,7 @@ import { StatList } from '../../ui/StatList';
 import { GuideCard } from '../connection/GuideCard';
 import { LinkStatus } from '../connection/LinkStatus';
 import { MotionSettings } from '../control/MotionSettings';
+import { DemoHardwareCard, DemoSourceCard } from '../demo/DemoConnection';
 import { ReferencePanelCard } from '../power/ReferencePanelCard';
 import { CalibrationCard } from '../sensors/CalibrationCard';
 import { SensorNotice } from '../sensors/SensorNotice';
@@ -156,9 +159,9 @@ function LimitsCard() {
 
 function SceneCard() {
   const { farmSize, quality } = useAppStore((state) => state.settings);
-  const renderer = useAppStore((state) => state.graphics.renderer);
+  const used = useQualityLevel();
   const updateSettings = useAppStore((state) => state.updateSettings);
-  const level = QUALITY_SETTINGS.find(({ id }) => id === resolveQuality(quality, renderer))?.label;
+  const level = QUALITY_SETTINGS.find(({ id }) => id === used)?.label;
   return (
     <GlassCard title="Farm and quality">
       <div className={styles.fields}>
@@ -168,7 +171,7 @@ function SceneCard() {
           value={quality}
           options={QUALITY_SETTINGS}
           onChange={(value) => updateSettings({ quality: value })}
-          hint={quality === 'auto' ? `Using ${level} on this graphics card.` : undefined}
+          hint={quality === 'auto' ? `Using ${level} on this device.` : undefined}
         />
       </div>
     </GlassCard>
@@ -200,7 +203,7 @@ function CameraCard() {
 function GraphicsDiagnostics() {
   const { status, renderer, stats } = useAppStore((state) => state.graphics);
   const rows: [string, string | number][] = [
-    ['Graphics card', status === 'unavailable' ? 'Unavailable' : renderer === null ? 'Starting' : shortRendererName(renderer)],
+    ['Graphics card', status === 'unavailable' ? 'Unavailable' : status === 'too-slow' ? 'Too slow for 3D' : renderer === null ? 'Starting' : shortRendererName(renderer)],
     ['Frames per second', stats ? Math.round(stats.fps) : '—'],
     ['Slowest 5% of frames', stats ? `${stats.p95Ms.toFixed(1)} ms or more` : '—'],
     ['Draw calls', stats ? stats.drawCalls : '—'],
@@ -209,7 +212,7 @@ function GraphicsDiagnostics() {
   return (
     <GlassCard title="Graphics diagnostics">
       <StatList rows={rows} testId="graphics-diagnostics" />
-      {renderer !== null && isLowPowerRenderer(renderer) && (
+      {renderer !== null && isLowPowerRenderer(renderer) && navigator.userAgent.includes('Windows') && (
         <Warning>The browser is using low-power graphics. In Windows, open Settings, System, Display, Graphics and set this browser to High performance.</Warning>
       )}
     </GlassCard>
@@ -229,10 +232,10 @@ const TABS: [Tab, ...Tab[]] = [
     content: () => (
       <>
         <div>
-          <ConnectionCard />
+          {PUBLIC_DEMO ? <DemoSourceCard /> : <ConnectionCard />}
           <ConnectionDiagnostics />
         </div>
-        <GuideCard />
+        {PUBLIC_DEMO ? <DemoHardwareCard /> : <GuideCard />}
       </>
     ),
   },

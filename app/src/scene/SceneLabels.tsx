@@ -2,6 +2,7 @@ import { useImperativeHandle, useRef, type Ref } from 'react';
 import { LDR_CHANNELS } from '../core/protocol/schema';
 import { compassPoint } from '../core/tracking/virtualPose';
 import { useAppStore } from '../state/appStore';
+import { NARROW, useMediaQuery } from '../ui/useMediaQuery';
 import type { TrackerPlacement } from './farmLayout';
 import type { FarmScene } from './FarmScene';
 import type { LabelTarget } from './LabelLayer';
@@ -54,6 +55,9 @@ export function SceneLabels({ placements, ref }: { placements: readonly TrackerP
   const closeUp = useViewStore((state) => state.active === 'station' || (state.active === 'tour' && state.stop === 'sensors'));
   // A presentation shows the readings and the directions itself, so the picture stays clean.
   const presenting = useViewStore((state) => state.presenting);
+  // On a phone or tablet the notes would hide a good part of the farm.
+  const small = useMediaQuery(NARROW);
+  const quiet = presenting || small;
   const fromAbove = useViewStore((state) => state.active === 'top');
   const all = useAppStore((state) => state.settings.trackerLabels === 'all');
   const named = placements.filter(({ id }) => (all && !presenting) || id === selected || id === hovered);
@@ -93,7 +97,7 @@ export function SceneLabels({ placements, ref }: { placements: readonly TrackerP
             />
           ))
         ) : (
-          !presenting && <line ref={stationLine} />
+          !quiet && <line ref={stationLine} />
         )}
       </svg>
       {closeUp ? (
@@ -109,13 +113,13 @@ export function SceneLabels({ placements, ref }: { placements: readonly TrackerP
           </p>
         ))
       ) : (
-        !presenting && (
+        !quiet && (
           <div ref={station} className={styles.card}>
             <StationNote />
           </div>
         )
       )}
-      {!presenting && (
+      {!quiet && (
         <p ref={compass} className={styles.note}>
           Virtual compass
         </p>

@@ -6,6 +6,17 @@ ESP32'ye bağlı dört sabit ışık sensörünü izleyen ve 36 modüllük sanal
 
 **Durum:** Uygulama tamamlandı. Firmware 0.4.0 (dört LDR, servo, Wi-Fi, telemetri) gerçek kartta çalıştı; 0.5.0 ile gelen ortam ışığı kalibrasyonu ve güç kartları yalnızca yazılım testinden geçti. Tek fiziksel servoyu ESP32 kendisi yönetir, uygulama ona komut göndermez.
 
+## İki sürüm
+
+| | [Herkese açık demo](https://hamza-alaatar.github.io/Bulut-Solar-Vision/) | Yerel uygulama |
+|---|---|---|
+| Veri | Yalnızca SIMULATION | ESP32'den LIVE veya SIMULATION |
+| Başlatma | Bağlantıyı aç | `start.cmd` |
+| ESP32 bağlantısı | Bu derlemede yok | Yerel ağda WebSocket |
+| İnternetsiz | Çalışmaz | İlk kurulumdan sonra çalışır |
+
+İkisi aynı koddan derlenir. Demo telefon ve tablette de açılır; içindeki bütün değerler simülasyondur.
+
 ## Başlatma
 
 `start.cmd` dosyasına çift tıkla. Terminalden:
@@ -74,6 +85,9 @@ ESP32 yerel Wi-Fi ağına bağlanır. Adresini Serial Monitor yazar; uygulamaya 
 | `npm test` | Birim testleri |
 | `npm run build` | Üretim derlemesi (`dist/`) |
 | `npm run test:e2e` | Kurulu Chrome ve Edge ile tarayıcı testleri. Önce `npm run build` gerekir |
+| `npm run build:demo` | Herkese açık demonun derlemesi (`dist-demo/`) |
+| `npm run preview:demo` | Demo derlemesini `http://127.0.0.1:4190/Bulut-Solar-Vision/` adresinde gösterir |
+| `npm run test:demo` | Demonun dokuz ekran boyutunda tarayıcı testleri. Önce `npm run build:demo` gerekir |
 | `npm run screenshot` | Ekran görüntülerini `docs/reports/final/` klasörüne kaydeder |
 | `node tools/fake-device.mjs` | Donanımsız LIVE denemesi için sahte cihaz, `127.0.0.1:8181` |
 

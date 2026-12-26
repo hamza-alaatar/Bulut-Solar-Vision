@@ -1,4 +1,4 @@
-export type GraphicsStatus = 'starting' | 'ready' | 'lost' | 'unavailable';
+export type GraphicsStatus = 'starting' | 'ready' | 'lost' | 'unavailable' | 'too-slow';
 
 /** Checks for WebGL 2 before three.js is started, so a failure is a normal state and not a crash. */
 export function isWebGLAvailable(): boolean {

@@ -38,7 +38,7 @@
 }
 
 /* Three cards share the small window, so the formulas stay in docs/power-model.md. */
-@media (max-height: 820px), (max-width: 1499px) {
+@media (min-width: 1200px) and (max-height: 820px), (min-width: 1200px) and (max-width: 1499px) {
   .formulas {
     display: none;
   }

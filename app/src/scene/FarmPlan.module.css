@@ -1,0 +1,48 @@
+.plan {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+}
+
+.ground {
+  fill: rgb(150 185 225 / 0.045);
+  stroke: var(--border-strong);
+  stroke-width: 0.04;
+}
+
+.module {
+  fill: #12305c;
+  stroke: #a9bbd1;
+  stroke-width: 0.05;
+  vector-effect: none;
+}
+
+/* The lower edge, on the side that the array faces. */
+.front {
+  stroke: var(--accent-cyan);
+  stroke-width: 0.11;
+}
+
+.plan text {
+  fill: var(--text-muted);
+  font-size: 0.8px;
+  font-weight: 600;
+  dominant-baseline: central;
+  text-anchor: middle;
+}
+
+.light circle {
+  fill: none;
+  stroke: var(--warm);
+  stroke-width: 0.12;
+}
+
+.light[data-sun='true'] circle {
+  fill: var(--warm);
+}
+
+.light line {
+  stroke: rgb(245 169 59 / 0.6);
+  stroke-width: 0.06;
+  stroke-dasharray: 0.2 0.2;
+}

@@ -88,3 +88,19 @@ a.button:hover {
     animation-duration: 0.01ms !important;
   }
 }
+
+/* Fingers need about 44 pixels. Fields with smaller text than 16 pixels make iPhones zoom in. */
+@media (max-width: 1199px) {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .button {
+    min-height: 44px;
+  }
+}

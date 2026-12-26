@@ -100,6 +100,7 @@ export function CameraDirector({ layout }: { layout: FarmLayout }) {
   const { width, height } = useThree((state) => state.size);
   const request = useViewStore((state) => state.request);
   const page = useViewStore((state) => state.layout);
+  const head = useViewStore((state) => state.head);
   const movedByHand = useViewStore((state) => state.movedByHand);
   const handled = useRef(-1);
   const lens = useRef<{ x: number; y: number } | null>(null);
@@ -119,7 +120,7 @@ export function CameraDirector({ layout }: { layout: FarmLayout }) {
   }, [width, height, layout, tour]);
 
   useEffect(() => {
-    const viewport = { width, height };
+    const viewport = { width, height, head };
     const area = freeArea(viewport, page, useViewStore.getState().active);
     const animate = handled.current !== -1 && !prefersReducedMotion();
     handled.current = request;
@@ -128,11 +129,11 @@ export function CameraDirector({ layout }: { layout: FarmLayout }) {
     // Takes the short way around instead of unwinding earlier turns.
     controls.current.normalizeRotations();
     void controls.current.setLookAt(...view.position, ...view.target, animate);
-  }, [camera, width, height, request, page, layout]);
+  }, [camera, width, height, head, request, page, layout]);
 
   useFrame((_, delta) => {
     // Glides the picture into the part of the window that the current page leaves free.
-    const viewport = { width, height };
+    const viewport = { width, height, head };
     const { active } = useViewStore.getState();
     const area = freeArea(viewport, page, active);
     if (active !== 'tour') tour.leave();

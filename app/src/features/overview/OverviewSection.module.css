@@ -37,8 +37,57 @@
   white-space: nowrap;
 }
 
-@media (max-height: 820px), (max-width: 1499px) {
+@media (min-width: 1200px) and (max-height: 820px), (min-width: 1200px) and (max-width: 1499px) {
   .unit {
     font-size: 10.5px;
+  }
+}
+
+@media (max-width: 1199px) {
+  .layout {
+    grid-template: none / minmax(0, 1fr);
+    height: auto;
+  }
+
+  .left {
+    display: contents;
+  }
+
+  /* What a visitor wants to try first comes first: the light, and what it does. */
+  :is(.power, .direction, .signals, .source) {
+    grid-area: auto;
+    align-self: auto;
+    justify-self: auto;
+  }
+
+  .source {
+    order: 1;
+  }
+
+  .left > :first-child {
+    order: 2;
+  }
+
+  .left > :last-child {
+    order: 3;
+  }
+
+  .direction {
+    order: 4;
+  }
+
+  .signals {
+    order: 5;
+  }
+}
+
+@container (min-width: 620px) {
+  .layout {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .power,
+  .signals {
+    grid-column: 1 / -1;
   }
 }

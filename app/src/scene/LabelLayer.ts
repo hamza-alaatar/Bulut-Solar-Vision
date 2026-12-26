@@ -1,4 +1,5 @@
 import { Vector3, type PerspectiveCamera } from 'three';
+import { NARROW_BELOW } from '../ui/useMediaQuery';
 
 export interface Box {
   left: number;
@@ -59,10 +60,19 @@ export class LabelLayer {
   private covers: Box[] = [];
   private frame = 0;
 
-  update(labels: readonly LabelTarget[], camera: PerspectiveCamera, width: number, height: number, deltaSeconds: number): void {
+  update(labels: readonly LabelTarget[], camera: PerspectiveCamera, canvas: HTMLCanvasElement, { width, height }: { width: number; height: number }, deltaSeconds: number): void {
     const measure = this.frame % 20 === 0;
     this.frame += 1;
-    if (measure) this.covers = Array.from(document.querySelectorAll('[data-covers-scene]'), (element) => element.getBoundingClientRect());
+    if (measure) {
+      // On small screens the picture does not start in the corner of the window.
+      const { left: x, top: y } = canvas.getBoundingClientRect();
+      // The cards of a small screen scroll next to the picture and never cover it.
+      const covering = window.innerWidth < NARROW_BELOW ? '[data-covers-scene]:not(main *)' : '[data-covers-scene]';
+      this.covers = Array.from(document.querySelectorAll(covering), (element) => {
+        const { left, top, right, bottom } = element.getBoundingClientRect();
+        return { left: left - x, top: top - y, right: right - x, bottom: bottom - y };
+      });
+    }
     const taken = [...this.covers];
     const view: Box = { left: 8, top: 8, right: width - 8, bottom: height - 8 };
 

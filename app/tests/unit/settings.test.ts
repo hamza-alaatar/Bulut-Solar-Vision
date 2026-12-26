@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DEFAULT_SETTINGS, loadSettings, recordCalibration, saveSettings, trackingConfig } from '../../src/state/settings';
 
 const memoryStorage = (initial: string | null = null) => {
@@ -30,6 +30,25 @@ describe('settings', () => {
     const blocked = { getItem: () => { throw new Error('blocked'); }, setItem: () => { throw new Error('blocked'); } };
     expect(loadSettings(blocked)).toEqual(DEFAULT_SETTINGS);
     expect(saveSettings(blocked, DEFAULT_SETTINGS)).toBe(false);
+  });
+});
+
+describe('the public demo', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.resetModules();
+  });
+
+  it('only knows the simulation, whatever was stored', async () => {
+    vi.stubEnv('VITE_PUBLIC_DEMO', 'true');
+    vi.resetModules();
+    const demo = await import('../../src/state/settings');
+    expect(demo.loadSettings(memoryStorage('{"source":"LIVE","scenario":"clouds"}'))).toMatchObject({ source: 'SIMULATION', scenario: 'clouds' });
+  });
+
+  it('is off in the local application', async () => {
+    const { PUBLIC_DEMO } = await import('../../src/edition');
+    expect(PUBLIC_DEMO).toBe(false);
   });
 });
 

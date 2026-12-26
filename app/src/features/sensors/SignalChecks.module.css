@@ -29,13 +29,19 @@
   color: var(--warm-text);
 }
 
-@media (max-width: 1499px) {
+@media (min-width: 1200px) and (max-width: 1499px) {
   .checks {
     gap: 7px 8px;
   }
 
   .checks dd {
     font-size: 11.5px;
+    white-space: normal;
+  }
+}
+
+@media (max-width: 1199px) {
+  .checks dd {
     white-space: normal;
   }
 }

@@ -8,7 +8,8 @@ const GLOW_GLSL = /* glsl */ `
   uniform float uAspect;
   /** Warm light that spreads from the side of the sun. */
   vec3 warmGlow(vec2 uv) {
-    float away = length((uv - uGlow) * vec2(uAspect, 1.0));
+    // On a tall picture the glow keeps its size relative to the width, or it would cover everything.
+    float away = length((uv - uGlow) * vec2(uAspect, 1.0)) * max(1.0, 1.5 / uAspect);
     return (vec3(1.0, 0.46, 0.15) * exp(-away * away * 7.0) * 0.32 + vec3(0.62, 0.27, 0.11) * exp(-away * 2.6) * 0.16) * uGlowLevel;
   }
 `;

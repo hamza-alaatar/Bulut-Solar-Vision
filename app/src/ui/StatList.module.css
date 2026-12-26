@@ -25,7 +25,7 @@
   overflow-wrap: anywhere;
 }
 
-@media (max-height: 820px) {
+@media (min-width: 1200px) and (max-height: 820px) {
   .list div {
     padding: 3.5px 0;
   }

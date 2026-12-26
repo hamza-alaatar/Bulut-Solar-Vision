@@ -1,0 +1,80 @@
+.badge {
+  display: flex;
+  align-items: stretch;
+  height: 34px;
+  margin: 0 auto 0 4px;
+  overflow: hidden;
+  border: 1px solid rgb(245 169 59 / 0.34);
+  border-radius: var(--radius-lg);
+  background: rgb(10 14 22 / 0.78);
+  font-size: 12.5px;
+  white-space: nowrap;
+  backdrop-filter: blur(16px);
+}
+
+.badge strong,
+.badge a {
+  display: grid;
+  place-items: center;
+  padding: 0 13px;
+}
+
+.badge strong {
+  color: var(--warm-text);
+  font-weight: 600;
+}
+
+.badge a {
+  border-left: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  text-decoration: none;
+  pointer-events: auto;
+  transition: color 160ms;
+}
+
+.badge a:hover {
+  color: var(--text-primary);
+  text-decoration: underline;
+}
+
+.badge a:focus-visible {
+  outline-offset: -3px;
+}
+
+/* One line across the top of a phone or tablet. */
+@media (max-width: 1199px) {
+  .badge {
+    position: absolute;
+    inset: env(safe-area-inset-top) 0 auto;
+    justify-content: center;
+    height: var(--strip);
+    margin: 0;
+    overflow: visible;
+    border-width: 0 0 1px;
+    border-radius: 0;
+    background: rgb(38 28 16 / 0.92);
+    font-size: 12px;
+    backdrop-filter: none;
+  }
+
+  .badge a {
+    position: relative;
+    border-left-color: rgb(245 169 59 / 0.3);
+    color: var(--text-primary);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  /* The line is thin, the area for the finger is not. */
+  .badge a::after {
+    position: absolute;
+    inset: 0 0 -14px;
+    content: '';
+  }
+}
+
+@media (max-width: 1199px) and (orientation: landscape) {
+  .badge {
+    left: var(--rail);
+  }
+}

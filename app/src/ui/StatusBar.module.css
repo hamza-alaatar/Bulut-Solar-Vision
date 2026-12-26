@@ -96,7 +96,7 @@
   text-overflow: ellipsis;
 }
 
-@media (max-height: 820px), (max-width: 1499px) {
+@media (min-width: 1200px) and (max-height: 820px), (min-width: 1200px) and (max-width: 1499px) {
   .bar {
     height: 42px;
   }
@@ -112,4 +112,62 @@
   .connection { min-width: 128px; }
   .rate { min-width: 80px; }
   .clock { min-width: 86px; }
+}
+
+@media (max-width: 1199px) {
+  .bar {
+    flex: none;
+    height: 44px;
+  }
+
+  .source {
+    padding: 0 9px;
+    font-size: 11px;
+    letter-spacing: 0.05em;
+  }
+
+  .bar dl {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .bar dl > div {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 0 8px;
+  }
+
+  .bar dt {
+    font-size: 10.5px;
+  }
+
+  .bar dd {
+    gap: 5px;
+    font-size: 12.5px;
+  }
+
+  /* Its values change length. A fixed width keeps the others still. */
+  .tracking {
+    flex: 0 0 auto;
+    min-width: 74px;
+  }
+}
+
+/* The most important values stay. All of them are on the pages as well. */
+@media (max-width: 539px), (max-width: 1199px) and (orientation: landscape) {
+  .bar :is(.age, .clock) {
+    display: none;
+  }
+}
+
+@media (max-width: 1199px) and (orientation: landscape) and (max-height: 559px) {
+  .bar .rate {
+    display: none;
+  }
+}
+
+@media (max-width: 760px) and (orientation: landscape) {
+  .bar .tracking {
+    display: none;
+  }
 }

@@ -108,7 +108,7 @@
   }
 }
 
-@media (max-height: 820px), (max-width: 1499px) {
+@media (min-width: 1200px) and (max-height: 820px), (min-width: 1200px) and (max-width: 1499px) {
   .grid section {
     padding: 8px 10px 10px;
   }
@@ -142,5 +142,20 @@
 
   .value > span + span span {
     display: none;
+  }
+}
+
+@media (max-width: 1199px) {
+  .grid {
+    backdrop-filter: none;
+  }
+
+  .grid h2 {
+    font-size: 12px;
+  }
+
+  .tracking {
+    padding-right: 14px;
+    font-size: 13.5px;
   }
 }

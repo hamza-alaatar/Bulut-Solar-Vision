@@ -55,7 +55,7 @@
   content: '';
 }
 
-@media (max-height: 820px), (max-width: 1499px) {
+@media (min-width: 1200px) and (max-height: 820px), (min-width: 1200px) and (max-width: 1499px) {
   .value {
     font-size: 18px;
   }

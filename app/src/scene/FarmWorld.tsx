@@ -1,6 +1,6 @@
 import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useMemo, useState, type RefObject } from 'react';
-import { Vector3, type PerspectiveCamera, type WebGLRenderer } from 'three';
+import { Matrix4, Vector3, type PerspectiveCamera, type WebGLRenderer } from 'three';
 import { isDataCurrent } from '../core/session/connectionStatus';
 import { estimateLight } from '../core/tracking/virtualPose';
 import { knownSun, sceneBrightness, session, useAppStore } from '../state/appStore';
@@ -10,7 +10,7 @@ import { arraySize, trackerPlacements, type FarmLayout } from './farmLayout';
 import { FarmScene } from './FarmScene';
 import { FrameMeter } from './frameStats';
 import { LabelLayer } from './LabelLayer';
-import { AdaptiveResolution, QUALITY, basePixelRatio, type QualityLevel } from './quality';
+import { AdaptiveResolution, QUALITY, basePixelRatio, type QualityLevel, type QualityProfile } from './quality';
 import { RenderPipeline } from './RenderPipeline';
 import type { SceneLabelsHandle } from './SceneLabels';
 import { PIVOT_HEIGHT } from './trackerRig';
@@ -35,6 +35,10 @@ class FrameLoop {
   private readonly meter = new FrameMeter();
   private cabinetTimer = 0;
   private readonly direction = new Vector3();
+  private readonly lastView = new Matrix4();
+  private readonly lastLens = new Matrix4();
+  private frame = 0;
+  private shadowsOutdated = false;
 
   constructor(private readonly world: FarmScene) {}
 
@@ -48,7 +52,7 @@ class FrameLoop {
     camera.lookAt(target);
   }
 
-  run(state: { camera: PerspectiveCamera; controls: unknown; scene: Parameters<FarmScene['enter']>[0]; gl: ConstructorParameters<typeof RenderPipeline>[0]; size: { width: number; height: number } }, delta: number, labels: SceneLabelsHandle | null): ReturnType<FrameMeter['add']> {
+  run(state: { camera: PerspectiveCamera; controls: unknown; scene: Parameters<FarmScene['enter']>[0]; gl: ConstructorParameters<typeof RenderPipeline>[0]; size: { width: number; height: number } }, delta: number, labels: SceneLabelsHandle | null, profile: QualityProfile): ReturnType<FrameMeter['add']> {
     const { camera, controls, scene, gl, size } = state;
     const { settings, telemetry } = useAppStore.getState();
     const analysis = session.currentAnalysis();
@@ -62,7 +66,12 @@ class FrameLoop {
     const estimate = estimateLight(virtualFarm.pose, analysis, motion);
     const dataCurrent = isDataCurrent(telemetry.status);
     const moved = this.world.update({ shown: virtualFarm.shown, estimate, sun: knownSun(settings), faced: virtualFarm.target, brightness: sceneBrightness(settings), dataCurrent, wiring: { view: settings.sensorView, swapVertical: settings.swapVertical } }, camera, scene, delta);
-    if (moved) redrawShadows(gl);
+    this.frame += 1;
+    this.shadowsOutdated ||= moved;
+    if (this.shadowsOutdated && this.frame % profile.shadowInterval === 0) {
+      this.shadowsOutdated = false;
+      redrawShadows(gl);
+    }
 
     this.cabinetTimer -= delta;
     if (this.cabinetTimer <= 0) {
@@ -76,9 +85,12 @@ class FrameLoop {
       });
     }
     if (!this.pipeline?.ready) return null;
-    this.pipeline.render(delta);
+    const still = !moved && camera.matrixWorld.equals(this.lastView) && camera.projectionMatrix.equals(this.lastLens);
+    this.lastView.copy(camera.matrixWorld);
+    this.lastLens.copy(camera.projectionMatrix);
+    if (!profile.restful || !still || this.frame % 2 === 0) this.pipeline.render(delta);
     gl.domElement.dataset.ready = 'true';
-    if (labels) this.labels.update(labels.targets(this.world), camera, size.width, size.height, delta);
+    if (labels) this.labels.update(labels.targets(this.world), camera, gl.domElement, size, delta);
     return this.meter.add(delta, { calls: gl.info.render.calls, triangles: gl.info.render.triangles });
   }
 }
@@ -91,7 +103,9 @@ export function FarmWorld({ layout, quality, labels }: { layout: FarmLayout; qua
   const camera = useThree((state) => state.camera) as PerspectiveCamera;
   const { width, height } = useThree((state) => state.size);
   const setDpr = useThree((state) => state.setDpr);
-  const [scale, setScale] = useState(1);
+  // Belongs to one level: the next one starts with its full resolution again.
+  const [lowered, setLowered] = useState({ quality, scale: 1 });
+  const scale = lowered.quality === quality ? lowered.scale : 1;
   const profile = QUALITY[quality];
   const pixelRatio = basePixelRatio(profile, window.devicePixelRatio) * scale;
 
@@ -110,7 +124,7 @@ export function FarmWorld({ layout, quality, labels }: { layout: FarmLayout; qua
     world.setShadowMapSize(profile.shadowMapSize);
     void pipeline.prepare();
     redrawShadows(gl);
-    loop.resolution.reset();
+    loop.resolution.reset(profile.scales);
     return () => {
       loop.pipeline = null;
       pipeline.dispose();
@@ -127,10 +141,21 @@ export function FarmWorld({ layout, quality, labels }: { layout: FarmLayout; qua
 
   // A positive priority hands the drawing over to the pipeline.
   useFrame((state, delta) => {
-    const stats = loop.run(state as Parameters<FrameLoop['run']>[0], delta, labels.current);
+    const stats = loop.run(state as Parameters<FrameLoop['run']>[0], delta, labels.current, profile);
     if (!stats) return;
-    useAppStore.getState().setGraphics({ stats });
-    if (document.visibilityState === 'visible' && loop.resolution.observe(1000 / stats.fps, 1)) setScale(loop.resolution.scale);
+    const { graphics, settings, setGraphics } = useAppStore.getState();
+    setGraphics({ stats });
+    if (document.visibilityState !== 'visible') return;
+    const automatic = settings.quality === 'auto';
+    if (loop.resolution.observe(1000 / stats.fps, 1)) {
+      // Far too slow: straight to the lightest level instead of one step after the other.
+      if (automatic && loop.resolution.crawling && quality !== 'light') setGraphics({ eased: 2 });
+      else setLowered({ quality, scale: loop.resolution.scale });
+    } else if (loop.resolution.hopeless && automatic) {
+      if (quality !== 'light') setGraphics({ eased: graphics.eased + 1 });
+      // Not even the lightest picture works here, so the drawing from above takes over.
+      else if (loop.resolution.crawling) setGraphics({ status: 'too-slow', stats: null });
+    }
   }, 1);
 
   return <TrackerPicker layout={layout} />;

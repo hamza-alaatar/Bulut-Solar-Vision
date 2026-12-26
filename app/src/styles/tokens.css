@@ -45,12 +45,50 @@
   --dock: 216px;
 }
 
-@media (max-height: 820px), (max-width: 1499px) {
+@media (min-width: 1200px) and (max-height: 820px), (min-width: 1200px) and (max-width: 1499px) {
   :root {
     --rail: 72px;
     --edge: 14px;
     --gap: 10px;
     --column: 232px;
     --dock: 176px;
+  }
+}
+
+/*
+ * Phones and tablets. The cards no longer stand on the 3D view: upright, the view
+ * is on top, the cards scroll under it and the navigation is at the lower edge.
+ * Sideways, the view is on the left and the cards scroll next to it.
+ */
+@media (max-width: 1199px) {
+  :root {
+    --surface-1: rgb(15 21 33 / 0.94);
+    --rail: 0px;
+    --tabs: calc(58px + env(safe-area-inset-bottom));
+    --edge: 12px;
+    --gap: 10px;
+    /* The public demo names itself in a line of its own. */
+    --strip: 0px;
+    --head: calc(106px + var(--strip) + env(safe-area-inset-top));
+    --stage: clamp(236px, 36dvh, 560px);
+    --side: 0px;
+  }
+
+  :root[data-edition='demo'] {
+    --strip: 28px;
+  }
+}
+
+@media (max-width: 1199px) and (orientation: landscape) {
+  :root {
+    --rail: calc(64px + env(safe-area-inset-left));
+    --tabs: 0px;
+    --side: clamp(330px, 42vw, 450px);
+  }
+}
+
+@media (max-width: 1199px) and (orientation: landscape) and (max-height: 559px) {
+  :root {
+    --head: calc(56px + var(--strip) + env(safe-area-inset-top));
   }
 }

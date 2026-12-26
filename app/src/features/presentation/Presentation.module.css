@@ -107,6 +107,17 @@
 .source [data-tone='bad'] { --tone: var(--danger); }
 .source [data-tone='idle'] { --tone: var(--text-muted); }
 
+.demo {
+  position: absolute;
+  top: 75px;
+  right: 37px;
+  margin: 0;
+  color: var(--warm-text);
+  font-size: 14px;
+  font-weight: 500;
+  text-shadow: 0 1px 10px rgb(3 6 12 / 0.9);
+}
+
 .title {
   position: absolute;
   top: 50%;
@@ -374,7 +385,7 @@
   background: var(--border-subtle);
 }
 
-@media (max-height: 820px), (max-width: 1499px) {
+@media (min-width: 1200px) and (max-height: 820px), (min-width: 1200px) and (max-width: 1499px) {
   .brand {
     top: 20px;
     left: 24px;
@@ -389,6 +400,12 @@
 
   .source strong,
   .source span {
+    font-size: 12.5px;
+  }
+
+  .demo {
+    top: 60px;
+    right: 25px;
     font-size: 12.5px;
   }
 
@@ -434,5 +451,253 @@
   .controls button {
     padding: 0 9px;
     font-size: 12px;
+  }
+}
+
+@media (max-width: 1199px) {
+  .brand {
+    top: calc(14px + env(safe-area-inset-top));
+    left: calc(16px + env(safe-area-inset-left));
+    gap: 10px;
+    font-size: 16px;
+  }
+
+  .source {
+    top: calc(12px + env(safe-area-inset-top));
+    right: calc(16px + env(safe-area-inset-right));
+    height: 38px;
+    backdrop-filter: none;
+  }
+
+  .source strong,
+  .source span {
+    padding: 0 12px;
+    font-size: 12.5px;
+  }
+
+  .demo {
+    top: calc(56px + env(safe-area-inset-top));
+    right: calc(17px + env(safe-area-inset-right));
+    font-size: 12.5px;
+  }
+
+  /* Above the controls, which stand higher up here. */
+  .title {
+    top: 25%;
+    left: 6vw;
+    max-width: 88vw;
+  }
+
+  .title p {
+    font-size: clamp(42px, 9.5vw, 92px);
+  }
+
+  .title span {
+    font-size: clamp(17px, 2.6vw, 26px);
+  }
+
+  .strip {
+    gap: 18px;
+    padding: 60px calc(16px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
+  }
+
+  .readings {
+    grid-template-columns: repeat(4, minmax(0, 70px));
+    gap: 4px 12px;
+  }
+
+  .readings dt {
+    font-size: 12px;
+  }
+
+  .readings dd {
+    font-size: 24px;
+  }
+
+  .state strong {
+    font-size: 18px;
+    text-align: center;
+  }
+
+  .state span {
+    font-size: 12.5px;
+  }
+
+  .orientation {
+    gap: 14px;
+  }
+
+  .orientation dt {
+    font-size: 12px;
+  }
+
+  .orientation dd {
+    min-width: 86px;
+    font-size: 22px;
+  }
+
+  .dial {
+    width: 150px;
+  }
+
+  .controls {
+    bottom: calc(150px + env(safe-area-inset-bottom));
+    flex-wrap: wrap;
+    justify-content: center;
+    width: max-content;
+    max-width: calc(100% - 20px);
+    background: rgb(8 12 19 / 0.93);
+    backdrop-filter: none;
+  }
+
+  .controls button {
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  /* "Pause Camera Motion" is just "Pause" here. The full name stays for screen readers. */
+  .long {
+    display: none;
+  }
+}
+
+/* Upright: everything in one column under the farm. */
+@media (max-width: 1199px) and (orientation: portrait) {
+  .strip {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: 14px;
+    padding-top: 110px;
+    background: linear-gradient(0deg, rgb(5 8 14 / 0.95), rgb(5 8 14 / 0.84) 68%, transparent);
+  }
+
+  .state::before,
+  .orientation::before {
+    content: none;
+  }
+
+  .state {
+    order: -1;
+  }
+
+  .readings {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    width: min(100%, 460px);
+  }
+
+  .orientation {
+    justify-self: center;
+  }
+
+  .controls {
+    bottom: calc(306px + env(safe-area-inset-bottom));
+  }
+}
+
+/* Two lines: the shots, and under them what steers the camera. */
+@media (max-width: 899px) and (orientation: portrait) {
+  .controls {
+    justify-content: space-between;
+    width: min(440px, calc(100% - 20px));
+    max-width: none;
+  }
+
+  .controls button {
+    flex: 1 0 auto;
+    padding: 0 6px;
+    font-size: 12.5px;
+  }
+
+  .controls button[aria-pressed] {
+    order: -2;
+  }
+
+  .controls hr {
+    order: -1;
+    flex: 1 0 100%;
+    height: 0;
+    margin: 0;
+  }
+}
+
+@media (max-width: 599px) {
+  .source {
+    top: calc(56px + env(safe-area-inset-top));
+    right: auto;
+    left: calc(16px + env(safe-area-inset-left));
+    height: 34px;
+  }
+
+  .demo {
+    top: calc(96px + env(safe-area-inset-top));
+    right: auto;
+    left: calc(17px + env(safe-area-inset-left));
+  }
+}
+
+/* A phone held sideways. */
+@media (max-width: 1199px) and (orientation: landscape) and (max-height: 559px) {
+  .strip {
+    gap: 12px;
+    padding-top: 34px;
+    padding-bottom: calc(10px + env(safe-area-inset-bottom));
+  }
+
+  .readings {
+    grid-template-columns: repeat(4, minmax(0, 54px));
+    gap: 2px 9px;
+  }
+
+  .readings dt {
+    font-size: 11px;
+  }
+
+  .readings dd {
+    font-size: 19px;
+  }
+
+  .readings p,
+  .state span {
+    display: none;
+  }
+
+  .state strong {
+    font-size: 15px;
+  }
+
+  .orientation dl {
+    gap: 2px;
+  }
+
+  .orientation dt {
+    font-size: 11px;
+  }
+
+  .orientation dd {
+    font-size: 17px;
+  }
+
+  .dial {
+    width: 104px;
+  }
+
+  .controls {
+    bottom: calc(96px + env(safe-area-inset-bottom));
+  }
+
+  .controls button {
+    padding: 0 9px;
+    font-size: 12.5px;
+  }
+
+  .title {
+    top: 36%;
+  }
+}
+
+@media (max-width: 760px) and (orientation: landscape) {
+  .controls button:has(span) svg {
+    display: none;
   }
 }

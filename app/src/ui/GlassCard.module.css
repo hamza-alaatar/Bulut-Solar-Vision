@@ -27,7 +27,7 @@
   white-space: nowrap;
 }
 
-@media (max-height: 820px), (max-width: 1499px) {
+@media (min-width: 1200px) and (max-height: 820px), (min-width: 1200px) and (max-width: 1499px) {
   .card {
     padding: 9px 11px 11px;
   }
@@ -39,5 +39,23 @@
 
   .header h2 {
     font-size: 13px;
+  }
+}
+
+@media (max-width: 1199px) {
+  .card {
+    position: relative;
+    padding: 12px 14px 14px;
+    /* Only the page itself is behind the cards here, and blurring it would cost a phone a lot. */
+    backdrop-filter: none;
+  }
+
+  .header {
+    flex-wrap: wrap;
+    gap: 8px 12px;
+  }
+
+  .header h2 {
+    font-size: 14.5px;
   }
 }

@@ -7,8 +7,10 @@ import { neighbour, SHOTS } from '../../scene/tour';
 import { useViewStore } from '../../scene/viewStore';
 import { useAppStore } from '../../state/appStore';
 import { AnimatedNumber } from '../../ui/AnimatedNumber';
+import { PUBLIC_DEMO } from '../../edition';
 import { CONNECTION_LABELS } from '../../ui/connectionLabels';
 import { formatAngle, formatHeading } from '../../ui/format';
+import { Logo } from '../../ui/Logo';
 import { DirectionDial } from '../direction/DirectionDial';
 import { exitPresentation, isShortcut } from './enterPresentation';
 import styles from './Presentation.module.css';
@@ -49,9 +51,12 @@ function useShortcuts() {
       if (!document.fullscreenElement) exitPresentation();
     };
     window.addEventListener('keydown', onKey);
+    // A phone has no Esc key, but a way back.
+    window.addEventListener('hashchange', exitPresentation);
     document.addEventListener('fullscreenchange', onFullscreen);
     return () => {
       window.removeEventListener('keydown', onKey);
+      window.removeEventListener('hashchange', exitPresentation);
       document.removeEventListener('fullscreenchange', onFullscreen);
     };
   }, []);
@@ -217,14 +222,21 @@ function Controls() {
       ))}
       <Control label="Next shot" icon={<path d="m10 6 6 6-6 6" />} onClick={() => step(1)} />
       <hr />
-      <Control icon={playing ? <path d="M9 6v12m6-12v12" /> : <path d="M8 5.500v13l10-6.500-10-6.500Z" />} onClick={togglePlaying}>
-        {playing ? 'Pause Camera Motion' : 'Resume Camera Motion'}
+      <Control label={playing ? 'Pause Camera Motion' : 'Resume Camera Motion'} icon={playing ? <path d="M9 6v12m6-12v12" /> : <path d="M8 5.500v13l10-6.500-10-6.500Z" />} onClick={togglePlaying}>
+        <span>
+          {playing ? 'Pause' : 'Resume'}
+          <span className={styles.long}> Camera Motion</span>
+        </span>
       </Control>
-      <Control icon={<path d="M4.500 12a7.500 7.500 0 1 0 2.300-5.400M4 4v4h4" />} onClick={resetCamera}>
-        Reset Camera
+      <Control label="Reset Camera" icon={<path d="M4.500 12a7.500 7.500 0 1 0 2.300-5.400M4 4v4h4" />} onClick={resetCamera}>
+        <span>
+          Reset<span className={styles.long}> Camera</span>
+        </span>
       </Control>
-      <Control icon={<path d="M6 6l12 12M18 6 6 18" />} onClick={exitPresentation}>
-        Exit Presentation
+      <Control label="Exit Presentation" icon={<path d="M6 6l12 12M18 6 6 18" />} onClick={exitPresentation}>
+        <span>
+          Exit<span className={styles.long}> Presentation</span>
+        </span>
       </Control>
     </div>
   );
@@ -241,15 +253,16 @@ export function Presentation() {
     <main className={styles.presentation} data-idle={idle} data-opening={opening} data-testid="presentation">
       <h1 className="visually-hidden">Bulut Solar Vision presentation</h1>
       <p className={styles.brand}>
-        <img src="/favicon.svg" alt="" width={34} height={34} />
+        <Logo size={34} />
         Bulut Solar Vision
       </p>
       <Source />
+      {PUBLIC_DEMO && <p className={styles.demo}>Interactive Simulation Demo</p>}
       {opening && (
         <div className={styles.title} data-testid="opening-title">
           <p>Bulut Solar Vision</p>
           <span>A virtual solar farm that follows the light</span>
-          <small>{modules} virtual modules, four light sensors, one ESP32</small>
+          <small>{modules} virtual modules, four {PUBLIC_DEMO ? 'simulated light sensors' : 'light sensors, one ESP32'}</small>
         </div>
       )}
       <div className={styles.strip}>

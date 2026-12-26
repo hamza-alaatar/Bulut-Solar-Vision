@@ -157,7 +157,7 @@
   height: 14px;
 }
 
-@media (max-height: 820px), (max-width: 1499px) {
+@media (min-width: 1200px) and (max-height: 820px), (min-width: 1200px) and (max-width: 1499px) {
   .cell {
     gap: 7px;
     padding: 6px 7px;
@@ -208,5 +208,38 @@
   .quadrants[data-large='true'] .balance i {
     width: 10px;
     height: 10px;
+  }
+}
+
+@media (max-width: 1199px) {
+  .name,
+  .state {
+    font-size: 12px;
+  }
+}
+
+/* Next to the farm on a phone held sideways, or on a very small phone. */
+@container (max-width: 375px) {
+  .quadrants[data-large='true'] .cell {
+    gap: 9px;
+    padding: 14px 10px;
+  }
+
+  .quadrants[data-large='true'] .value {
+    font-size: 32px;
+  }
+
+  .quadrants[data-large='true'] .balance {
+    width: 48px;
+    height: 48px;
+    margin: -24px 0 0 -24px;
+  }
+
+  .quadrants[data-large='true'] .state span {
+    display: none;
+  }
+
+  .name span {
+    margin-inline: 4px;
   }
 }

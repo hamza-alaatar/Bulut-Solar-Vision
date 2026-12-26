@@ -163,7 +163,7 @@
   white-space: nowrap;
 }
 
-@media (max-height: 820px), (max-width: 1499px) {
+@media (min-width: 1200px) and (max-height: 820px), (min-width: 1200px) and (max-width: 1499px) {
   .card {
     padding-bottom: 4px;
   }
@@ -202,5 +202,80 @@
   .facts strong {
     font-size: 17px;
     line-height: 1.25;
+  }
+}
+
+@media (max-width: 1199px) {
+  .body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .legend {
+    flex-wrap: wrap;
+    gap: 4px 22px;
+  }
+
+  .plot {
+    flex: none;
+  }
+
+  /* Beside the finger there is no room, so the values stand in the other half of the chart. */
+  .tooltip[data-side] {
+    right: 6px;
+    left: auto !important;
+    width: 178px;
+    transform: none;
+  }
+
+  .tooltip[data-half='right'] {
+    right: auto;
+    left: 44px !important;
+  }
+
+  .facts {
+    gap: 7px;
+    padding: 11px 0 0;
+    border-top: 1px solid var(--border-subtle);
+    border-left: 0;
+  }
+
+  .facts > div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 14px;
+  }
+
+  .facts dt {
+    font-size: 12.5px;
+  }
+
+  .facts dd {
+    justify-items: end;
+    text-align: right;
+  }
+
+  .facts strong {
+    font-size: 18px;
+  }
+
+  .facts span {
+    white-space: normal;
+  }
+}
+
+@container (min-width: 620px) {
+  .facts {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .facts > div {
+    display: block;
+  }
+
+  .facts dd {
+    justify-items: start;
+    text-align: left;
   }
 }

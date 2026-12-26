@@ -70,3 +70,100 @@
 .notice button {
   margin-top: 16px;
 }
+
+/* The drawing that takes the place of the 3D view. */
+.flat {
+  position: absolute;
+  inset: 0;
+}
+
+.flat > div {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.flat .notice {
+  position: static;
+  width: min(100%, 560px);
+  padding: 14px 18px 16px;
+  transform: none;
+}
+
+.flat .notice h2 {
+  margin-bottom: 3px;
+  font-size: 15px;
+}
+
+@media (max-width: 1199px) {
+  .viewport {
+    inset: 0 0 auto;
+    height: calc(var(--head) + var(--stage));
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .viewport[data-page='open'] {
+    inset: 0 0 var(--tabs);
+    height: auto;
+  }
+
+  .viewport[data-page='presentation'] {
+    inset: 0;
+    height: auto;
+    border: 0;
+  }
+
+  .viewport[data-resting='true'] {
+    visibility: hidden;
+  }
+
+  .viewport::after {
+    background: linear-gradient(180deg, rgb(8 11 17 / 0.82), rgb(8 11 17 / 0.3) 96px, transparent 170px);
+  }
+
+  .preparing {
+    top: 62%;
+    left: 50%;
+    white-space: nowrap;
+  }
+
+  .notice {
+    top: 62%;
+    left: 50%;
+    width: min(380px, calc(100% - 24px));
+    padding: 16px;
+  }
+
+  .flat > div {
+    gap: 8px;
+  }
+
+  .flat .notice {
+    padding: 9px 13px 10px;
+    font-size: 12px;
+  }
+
+  .flat .notice h2 {
+    margin-bottom: 1px;
+    font-size: 13.5px;
+  }
+}
+
+@media (max-width: 1199px) and (orientation: landscape) {
+  .viewport,
+  .viewport[data-page='open'] {
+    inset: 0 var(--side) 0 var(--rail);
+    height: auto;
+    border: 0;
+  }
+
+  .viewport[data-page='open'] {
+    right: 0;
+  }
+
+  .viewport[data-page='presentation'] {
+    inset: 0;
+  }
+}

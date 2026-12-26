@@ -1,5 +1,6 @@
 import { PerspectiveCamera, Vector3 } from 'three';
 import type { VirtualPose } from '../core/tracking/virtualPose';
+import { NARROW_BELOW } from '../ui/useMediaQuery';
 import { arraySize, trackerPlacements, type FarmLayout, type TrackerPlacement } from './farmLayout';
 import { CABINET } from './geometry/equipment';
 import { poseToDirection } from './orientation';
@@ -35,6 +36,8 @@ export interface FreeArea {
 export interface Viewport {
   width: number;
   height: number;
+  /** Height of the title over the picture. Only small screens need it, the other margins are fixed. */
+  head?: number;
 }
 
 /** Pages with cards in different places. `launch`: the page that starts the presentation. `open`: the cards are hidden. */
@@ -53,6 +56,20 @@ const MARGINS: Record<SceneLayout, readonly [regular: readonly [number, number, 
   open: [[110, 92, 40, 40], [96, 74, 20, 30]],
 };
 
+type Margins = readonly [left: number, top: number, right: number, bottom: number];
+
+/**
+ * On phones and tablets the cards stand under or beside the 3D view, so only the
+ * camera buttons at its lower edge cover it. A presentation still fills the window.
+ */
+function narrowMargins({ width, height, head = 0 }: Viewport, layout: SceneLayout): Margins {
+  // Upright, the readings of a presentation stand under each other and need more room.
+  if (layout === 'presentation') return width < height ? [14, 118, 14, 320] : height < 560 ? [16, 56, 16, 112] : [32, 74, 32, 190];
+  return layout === 'sensors' ? [12, head + 8, 12, 12] : [10, head + 6, 10, 66];
+}
+
+const isNarrow = ({ width }: Viewport): boolean => width < NARROW_BELOW;
+
 export const isCompact = ({ width, height }: Viewport): boolean => height <= 820 || width < 1500;
 
 /** The direction card stands in a corner that only the slanted views leave empty. */
@@ -61,8 +78,9 @@ const CARD_COLUMN = [350, 272] as const;
 export function freeArea(viewport: Viewport, layout: SceneLayout = 'overview', view: string = 'overview'): FreeArea {
   const { width, height } = viewport;
   const size = isCompact(viewport) ? 1 : 0;
-  const [left, top, margin, bottom] = MARGINS[layout][size];
-  const right = view === 'top' && layout === 'overview' ? CARD_COLUMN[size] : margin;
+  const narrow = isNarrow(viewport);
+  const [left, top, margin, bottom] = narrow ? narrowMargins(viewport, layout) : MARGINS[layout][size];
+  const right = view === 'top' && layout === 'overview' && !narrow ? CARD_COLUMN[size] : margin;
   return { left: left / width, right: 1 - right / width, top: top / height, bottom: 1 - bottom / height };
 }
 
@@ -71,8 +89,21 @@ export function lensShift(viewport: Viewport, { left, right, top, bottom }: Free
   return { x: (0.5 - (left + right) / 2) * viewport.width, y: (0.5 - (top + bottom) / 2) * viewport.height };
 }
 
+/** Up to this proportion of the picture its height decides about the lens. */
+const WIDE = 1.5;
+const RAD = Math.PI / 180;
+
+/**
+ * The lens opens on tall pictures, so that a phone sees the farm from about the
+ * same distance as a wide screen and not as a tiny strip far away.
+ */
+export function fieldOfView(viewport: Viewport): number {
+  const aspect = viewport.width / viewport.height;
+  return aspect >= WIDE || !isNarrow(viewport) ? FIELD_OF_VIEW : (2 * Math.atan((Math.tan((FIELD_OF_VIEW / 2) * RAD) * WIDE) / aspect)) / RAD;
+}
+
 export function applyLens(camera: PerspectiveCamera, viewport: Viewport, { x, y }: { x: number; y: number }): void {
-  camera.fov = FIELD_OF_VIEW;
+  camera.fov = fieldOfView(viewport);
   camera.aspect = viewport.width / viewport.height;
   camera.setViewOffset(viewport.width, viewport.height, x, y, viewport.width, viewport.height);
 }
@@ -110,7 +141,7 @@ export function fit(points: readonly Point[], from: VirtualPose, viewport: Viewp
     const { minX, maxX, minY, maxY } = bounds();
     const scale = Math.max((maxX - minX) / (area.right - area.left), (maxY - minY) / (area.bottom - area.top));
     distance = Math.min(200, Math.max(1.5, distance * (1 + (scale - 1) * 0.8)));
-    const worldHeight = 2 * distance * Math.tan((FIELD_OF_VIEW * Math.PI) / 360);
+    const worldHeight = 2 * distance * Math.tan((camera.fov / 2) * RAD);
     right.setFromMatrixColumn(camera.matrixWorld, 0);
     up.setFromMatrixColumn(camera.matrixWorld, 1);
     target.addScaledVector(right, ((minX + maxX) / 2 - (area.left + area.right) / 2) * worldHeight * camera.aspect * 0.8);

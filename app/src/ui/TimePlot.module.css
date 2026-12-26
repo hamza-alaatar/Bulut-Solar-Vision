@@ -7,3 +7,16 @@
 .plot :global(.u-cursor-x) {
   border-right: 1px solid rgb(214 226 240 / 0.5);
 }
+
+@media (max-width: 1199px) {
+  /* The page scrolls here, so a chart cannot take its height from the window. */
+  .plot {
+    flex: none;
+    height: 200px;
+    touch-action: pan-y;
+  }
+
+  .plot[data-compact='true'] {
+    height: 150px;
+  }
+}

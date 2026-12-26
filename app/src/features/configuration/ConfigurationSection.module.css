@@ -189,7 +189,7 @@
   color: var(--accent-cyan);
 }
 
-@media (max-height: 820px), (max-width: 1499px) {
+@media (min-width: 1200px) and (max-height: 820px), (min-width: 1200px) and (max-width: 1499px) {
   .layout {
     width: 410px;
   }
@@ -216,5 +216,69 @@
 
   .fields {
     gap: 11px;
+  }
+}
+
+@media (max-width: 1199px) {
+  .layout {
+    width: auto;
+    height: auto;
+  }
+
+  .layout nav {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: #111927;
+    backdrop-filter: none;
+  }
+
+  .layout nav a {
+    display: grid;
+    place-items: center;
+    min-height: 44px;
+    padding: 0;
+  }
+
+  .panel,
+  .layout[data-tab='connection'] .panel {
+    grid-template-columns: minmax(0, 1fr);
+    width: auto;
+    overflow: visible;
+  }
+
+  .sources label {
+    min-height: 44px;
+  }
+
+  .address > div {
+    flex-wrap: wrap;
+  }
+
+  .address input {
+    flex: 1 0 100%;
+    min-height: 46px;
+    font-size: 16px;
+  }
+
+  .address button {
+    flex: 1;
+  }
+
+  .address a {
+    display: inline-block;
+    padding: 6px 0;
+  }
+
+  .fields > button {
+    justify-self: stretch;
+  }
+}
+
+@container (min-width: 620px) {
+  .panel,
+  .layout[data-tab='connection'] .panel {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
   }
 }

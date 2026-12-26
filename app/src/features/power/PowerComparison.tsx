@@ -33,7 +33,7 @@ function Tooltip({ hover }: { hover: PlotHover }) {
   const [calculated, predicted] = hover.values;
   if (calculated == null || predicted == null) return null;
   return (
-    <div className={styles.tooltip} data-side={hover.x > 0.72 ? 'left' : 'right'} style={{ left: `${hover.x * 100}%` }} role="presentation" data-testid="power-tooltip">
+    <div className={styles.tooltip} data-side={hover.x > 0.72 ? 'left' : 'right'} data-half={hover.x > 0.5 ? 'right' : 'left'} style={{ left: `${hover.x * 100}%` }} role="presentation" data-testid="power-tooltip">
       <p>{hover.secondsAgo === 0 ? 'Now' : `${hover.secondsAgo} s ago`}</p>
       <dl>
         {SERIES.map(({ id, name }, i) => (

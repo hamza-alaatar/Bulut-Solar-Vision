@@ -82,7 +82,7 @@
   color: var(--warm-text);
 }
 
-@media (max-height: 820px), (max-width: 1499px) {
+@media (min-width: 1200px) and (max-height: 820px), (min-width: 1200px) and (max-width: 1499px) {
   .list li {
     grid-template-columns: 52px minmax(0, 1fr) auto;
     gap: 6px;
@@ -103,5 +103,30 @@
     min-height: 20px;
     padding: 0 6px;
     font-size: 11px;
+  }
+}
+
+@media (max-width: 1199px) {
+  .card header [role='radiogroup'] span {
+    min-height: 40px;
+    padding: 0 11px;
+  }
+
+  .list {
+    flex: none;
+    max-height: 340px;
+    overscroll-behavior: auto;
+  }
+
+  /* The text gets a line of its own. */
+  .list li {
+    grid-template-columns: 62px minmax(0, 1fr) auto;
+    gap: 1px 8px;
+    padding: 8px 0;
+    font-size: 13px;
+  }
+
+  .list span {
+    grid-area: 2 / 2 / 3 / -1;
   }
 }

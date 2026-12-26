@@ -1,6 +1,6 @@
 import { PerspectiveCamera, Vector3 } from 'three';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { CAMERA_PRESETS, FIELD_OF_VIEW, applyLens, farmView, focusView, freeArea, lensShift, minimumCameraHeight, presetView, stationView, type CameraView, type FreeArea, type SceneLayout, type Viewport } from '../../src/scene/camera';
+import { CAMERA_PRESETS, FIELD_OF_VIEW, fieldOfView, applyLens, farmView, focusView, freeArea, lensShift, minimumCameraHeight, presetView, stationView, type CameraView, type FreeArea, type SceneLayout, type Viewport } from '../../src/scene/camera';
 import { FARM_SIZES, arraySize, createLayout, trackerPlacements } from '../../src/scene/farmLayout';
 import { FrameMeter } from '../../src/scene/frameStats';
 import { chooseOffset } from '../../src/scene/LabelLayer';
@@ -105,6 +105,29 @@ describe('camera views', () => {
     }
   });
 
+  it.each([[360, 438], [430, 470], [768, 503], [434, 390], [540, 768]])('shows the whole farm in the small picture of %ix%i', (width, height) => {
+    // The window decides about the layout, the picture is only the part next to the cards.
+    const viewport: Viewport = { width, height, head: 134 };
+    for (const layout of LAYOUTS) {
+      const { station, compass } = createSitePlan(layout);
+      const area = freeArea(viewport, 'overview');
+      const view = farmView(layout, viewport, area);
+      const points = trackerPlacements(layout).map(({ x, z }) => project(view, viewport, area, [x, PIVOT_HEIGHT, z]));
+      points.push(...[station, compass].map(({ x, z }) => project(view, viewport, area, [x, 0.5, z])));
+      for (const { x, y } of points) {
+        expect(x).toBeGreaterThan(0);
+        expect(x).toBeLessThan(1);
+        expect(y).toBeGreaterThan(area.top);
+        expect(y).toBeLessThan(area.bottom);
+      }
+    }
+  });
+
+  it('opens the lens only on small, tall pictures', () => {
+    for (const viewport of [...WINDOWS, { width: 1200, height: 1000 }, { width: 900, height: 500 }]) expect(fieldOfView(viewport)).toBe(FIELD_OF_VIEW);
+    expect(fieldOfView({ width: 390, height: 844 })).toBeGreaterThan(FIELD_OF_VIEW);
+  });
+
   it('focuses on one tracker and ignores unknown names', () => {
     const [layout] = LAYOUTS as [(typeof LAYOUTS)[number]];
     const placement = trackerPlacements(layout)[5] as { id: string; x: number; z: number };
@@ -187,6 +210,34 @@ describe('rendering quality', () => {
     expect(resolution.scale).toBe(0.7);
     resolution.reset();
     expect(resolution.scale).toBe(1);
+  });
+
+  it('starts phones on the light level and gives up levels that stay too slow', () => {
+    expect(resolveQuality('auto', 'Mali-G78', true)).toBe('light');
+    expect(resolveQuality('high', 'Mali-G78', true)).toBe('high');
+    expect([0, 1, 2, 3].map((eased) => resolveQuality('auto', RTX, false, eased))).toEqual(['high', 'balanced', 'light', 'light']);
+    expect(resolveQuality('auto', UHD, false, 1)).toBe('light');
+    // Large screens keep what they had: no level but the light one saves on shadows or frames.
+    for (const level of ['ultra', 'high', 'balanced'] as const) expect(QUALITY[level]).toMatchObject({ shadowInterval: 1, restful: false });
+
+    const resolution = new AdaptiveResolution();
+    for (let i = 0; i < 6; i += 1) resolution.observe(30, 1);
+    expect(resolution.scale).toBe(0.7);
+    for (let i = 0; i < 5; i += 1) resolution.observe(30, 1);
+    expect(resolution.hopeless).toBe(false);
+    resolution.observe(30, 1);
+    expect(resolution).toMatchObject({ hopeless: true, crawling: false });
+  });
+
+  it('goes straight to the lowest resolution when the picture is far too slow', () => {
+    const resolution = new AdaptiveResolution();
+    resolution.reset(QUALITY.light.scales);
+    expect([1, 2, 3].map(() => resolution.observe(580, 1))).toEqual([false, false, true]);
+    expect(resolution).toMatchObject({ scale: 0.5, crawling: true, hopeless: false });
+    for (let i = 0; i < 3; i += 1) resolution.observe(500, 1);
+    expect(resolution).toMatchObject({ crawling: true, hopeless: true });
+    resolution.observe(16, 1);
+    expect(resolution).toMatchObject({ crawling: false, hopeless: false });
   });
 
   it('does not mistake a covered window for a slow graphics card', () => {

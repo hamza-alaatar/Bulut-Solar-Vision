@@ -83,7 +83,7 @@
   color: var(--warm-text);
 }
 
-@media (max-height: 820px), (max-width: 1499px) {
+@media (min-width: 1200px) and (max-height: 820px), (min-width: 1200px) and (max-width: 1499px) {
   .cards {
     grid-template-columns: repeat(2, 178px);
   }
@@ -112,5 +112,27 @@
 
   .track {
     margin-bottom: 5px;
+  }
+}
+
+@media (max-width: 1199px) {
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .card {
+    padding: 11px 13px 12px;
+    backdrop-filter: none;
+  }
+
+  .card .value {
+    margin: 3px 0 5px;
+    font-size: clamp(34px, 11cqi, 48px);
+  }
+
+  .card .subtitle,
+  .card .note {
+    font-size: 11.5px;
+    white-space: normal;
   }
 }

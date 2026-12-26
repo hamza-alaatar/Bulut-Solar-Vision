@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type PointerEvent, type TouchEvent } from 'react';
 import uPlot from 'uplot';
 import { prefersReducedMotion, useFrameLoop } from './motion';
 import styles from './TimePlot.module.css';
@@ -42,6 +42,9 @@ interface Props {
   onHover: (hover: PlotHover | null) => void;
 }
 
+/** After a tap the values stay long enough to be read. */
+const LINGER_MS = 1500;
+
 const cssVar = (name: string): string => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 
 const timeSplits = (windowSeconds: number, compact: boolean): number[] => {
@@ -70,6 +73,7 @@ export function TimePlot({ colors, read, scale, windowSeconds, label, fill, comp
   const hostRef = useRef<HTMLDivElement>(null);
   const plotRef = useRef<uPlot | null>(null);
   const wait = useRef(0);
+  const linger = useRef(0);
   const latest = useRef({ onHover, read });
 
   useEffect(() => {
@@ -127,6 +131,7 @@ export function TimePlot({ colors, read, scale, windowSeconds, label, fill, comp
     const resize = new ResizeObserver(() => plot.setSize({ width: host.clientWidth, height: host.clientHeight }));
     resize.observe(host);
     return () => {
+      window.clearTimeout(linger.current);
       plotRef.current = null;
       resize.disconnect();
       plot.destroy();
@@ -141,5 +146,25 @@ export function TimePlot({ colors, read, scale, windowSeconds, label, fill, comp
     plot.setData(plotData(read, windowSeconds, plot.width));
   });
 
-  return <div ref={hostRef} className={styles.plot} role="img" aria-label={label} />;
+  // uPlot only knows the mouse. A finger that moves sideways reads the chart, one that moves up or down scrolls the page.
+  const inspect = ({ pointerType, clientX, clientY }: PointerEvent) => {
+    const plot = plotRef.current;
+    if (!plot || pointerType !== 'touch') return;
+    window.clearTimeout(linger.current);
+    const { left, top } = plot.over.getBoundingClientRect();
+    plot.setCursor({ left: clientX - left, top: clientY - top });
+  };
+  const clear = () => plotRef.current?.setCursor({ left: -10, top: -10 });
+  const leave = ({ pointerType, type }: PointerEvent) => {
+    if (pointerType !== 'touch') return;
+    window.clearTimeout(linger.current);
+    if (type === 'pointercancel') clear();
+    else linger.current = window.setTimeout(clear, LINGER_MS);
+  };
+  // After a tap browsers also report a mouse at the same place, which would never leave again.
+  const noMouse = (event: TouchEvent) => {
+    if (event.cancelable) event.preventDefault();
+  };
+
+  return <div ref={hostRef} className={styles.plot} data-compact={compact} role="img" aria-label={label} onPointerDown={inspect} onPointerMove={inspect} onPointerUp={leave} onPointerCancel={leave} onTouchEnd={noMouse} />;
 }

@@ -107,7 +107,8 @@ Temel ─► Sabit kolon ─► Azimut ekseni ─► Yükseklik ekseni ─► Ta
 | `camera.ts`, `CameraDirector.tsx` | Hazır görünümler, geçişler, sınırlar. Her sayfada kartların boş bıraktığı alana göre kadraj. Kamera, kullanıcı açmadıkça kendiliğinden hareket etmez |
 | `tour.ts` | Sinematik kameranın açılışı ve beş çekimi. Her çekim panellerin o anki yönüne göre planlanır |
 | `LabelLayer.ts` | Etiketlerin yeri ve çakışma denetimi |
-| `quality.ts` | Ultra, High, Balanced ve yavaş kartta çözünürlük düşürme |
+| `quality.ts` | Ultra, High, Balanced, Light ve yavaş cihazda önce çözünürlük, sonra düzey düşürme |
+| `FarmPlan.tsx` | Çiftliğin üstten çizimi. WebGL 2 yoksa veya cihaz 3D için fazla yavaşsa görünür |
 
 **Hareket:** Takip matematiğinin bulduğu açı, kritik sönümlü bir yayla izlenir. Paneller yumuşak hızlanır ve yaklaşık yarım saniyede durur. Sonuç kare hızından bağımsızdır.
 
@@ -149,8 +150,13 @@ Sahne bütün pencereyi kaplar, kartlar üstünde yüzer. Bölüm adresin `#` k�
 
 - **İki hız:** React yalnızca 10 Hz'lik depo yenilemesiyle çizilir. Pusula ve sayılar ortak bir kare döngüsünde (`ui/motion.ts`) doğrudan DOM'a yazılır; 20 Hz veri akışı arayüzü yeniden çizdirmez.
 - **Sıkışık düzen:** 820 pikselden kısa veya 1500 pikselden dar pencerede kartlar küçülür. Aynı eşik `camera.ts` içinde de vardır.
+- **Küçük ekran:** 1200 pikselden dar pencerede sahne üstte (yatay telefonda ortada), kartlar altında veya yanında kayar; bölümler alt çubuğa iner. Sahneyi göstermeyen sayfalarda 3D çizim durur, hesap sürer.
 - **Azaltılmış hareket:** İşletim sistemi ayarı açıksa değerler ve kamera geçişsiz değişir.
 - **WebGL yoksa** kartlar, grafik ve ışık takibi çalışmayı sürdürür.
+
+## Herkese açık demo
+
+`vite.demo.config.ts` aynı kaynaktan ikinci bir sürüm derler: `dist-demo/`. `edition.ts` içindeki `PUBLIC_DEMO` sabiti derleme sırasında yazılır; LIVE kaynağı ve WebSocket kodu bu pakete hiç girmez, kayıtlı bir LIVE ayarı yok sayılır. Sayfanın içerik politikası `connect-src 'self'` olduğu için tarayıcı da başka adrese bağlanmaz. `.github/workflows/pages.yml` her `main` güncellemesinde denetimleri çalıştırır ve demoyu GitHub Pages'e koyar. Yerel uygulama bu dosyaları kullanmaz.
 
 ## Güvenlik
 

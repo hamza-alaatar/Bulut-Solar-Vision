@@ -19,6 +19,7 @@ firmware/servo_test/
 # ----------------------------------------- Dependencies, builds and caches
 node_modules/
 dist/
+dist-demo/
 .vite/
 .cache/
 .eslintcache

@@ -97,7 +97,7 @@
   gap: 10px;
 }
 
-@media (max-height: 820px), (max-width: 1499px) {
+@media (min-width: 1200px) and (max-height: 820px), (min-width: 1200px) and (max-width: 1499px) {
   .card header {
     min-height: 24px;
     margin-bottom: 5px;
@@ -144,5 +144,29 @@
 
   .position {
     gap: 2px;
+  }
+}
+
+@media (max-width: 1199px) {
+  .card header [role='radiogroup'] span {
+    min-width: 40px;
+    min-height: 38px;
+  }
+
+  :is(.scenarios, .sides) label {
+    min-height: 56px;
+    font-size: 12.5px;
+  }
+
+  .sides label {
+    min-height: 46px;
+  }
+
+  .hint {
+    min-height: 0;
+  }
+
+  .position {
+    gap: 4px;
   }
 }
