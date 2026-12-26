@@ -48,6 +48,8 @@ test('starts as a simulation, says so, and stays inside its own site', async ({ 
     await page.goto(`./#/${hash}`);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(title);
   }
+  // A reload in the middle of a request would cancel it, which is not a fault of the site.
+  await page.waitForLoadState('networkidle');
   await page.reload();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Presentation');
   expect(problems).toEqual([]);
@@ -91,6 +93,8 @@ for (const [width, height] of [[360, 800], [390, 844], [430, 932], [768, 1024], 
         await page.goto(`./#/${hash}`);
         await expect(page.getByRole('heading', { level: 1 })).toHaveText(title);
         await expect(page.getByTestId('demo-badge')).toBeVisible();
+        // The event list only exists once something has happened.
+        if (hash === 'analytics') await expect(page.getByTestId('events').locator('li').first()).toBeAttached({ timeout: 15_000 });
         await page.waitForTimeout(400); // The 3D view and the charts take their new size.
         const report = await page.evaluate((available) => {
           const seen = (element: Element) => {

@@ -83,6 +83,11 @@
 }
 
 @media (min-width: 1200px) and (max-height: 820px), (min-width: 1200px) and (max-width: 1499px) {
+  .list {
+    margin-right: -11px;
+    padding-right: 11px;
+  }
+
   .list li {
     grid-template-columns: 52px minmax(0, 1fr) auto;
     gap: 6px;
@@ -115,6 +120,8 @@
   .list {
     flex: none;
     max-height: 340px;
+    margin-right: -14px;
+    padding-right: 14px;
     overscroll-behavior: auto;
   }
 
