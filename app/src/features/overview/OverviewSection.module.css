@@ -1,0 +1,44 @@
+.layout {
+  display: grid;
+  grid-template: minmax(0, 1fr) var(--dock) / var(--column) minmax(0, 1fr) var(--column);
+  gap: var(--gap);
+  height: 100%;
+}
+
+.left {
+  grid-area: 1 / 1 / -1 / 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.power {
+  grid-area: 1 / 2 / 2 / 3;
+  align-self: start;
+  justify-self: start;
+}
+
+.direction {
+  grid-area: 1 / 3 / 2 / 4;
+  align-self: end;
+}
+
+.signals {
+  grid-area: 2 / 2 / 3 / 3;
+}
+
+.source {
+  grid-area: 2 / 3 / 3 / 4;
+}
+
+.unit {
+  color: var(--text-muted);
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+
+@media (max-height: 820px), (max-width: 1499px) {
+  .unit {
+    font-size: 10.5px;
+  }
+}

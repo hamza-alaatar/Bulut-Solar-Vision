@@ -1,0 +1,99 @@
+.aside {
+  color: var(--text-muted);
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+
+.values,
+.lights {
+  margin: 0;
+}
+
+.values {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin: 8px 0 10px;
+}
+
+.values dt,
+.lights dt {
+  color: var(--text-muted);
+  font-size: 11.5px;
+}
+
+.values dd {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  margin: 0;
+  font-size: 23px;
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+.values small {
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  font-weight: 400;
+}
+
+.lights div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 0 0;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.lights div + div {
+  margin-top: 5px;
+}
+
+.lights dt::before {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 7px;
+  border: 1.5px solid var(--warm);
+  border-radius: 50%;
+  content: '';
+}
+
+.lights [data-sun] dt::before {
+  background: var(--warm);
+}
+
+.lights dd {
+  margin: 0;
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+
+@media (max-height: 820px), (max-width: 1499px) {
+  .dial {
+    width: 86%;
+    margin: -2px auto 0;
+  }
+
+  .values {
+    margin: 4px 0 6px;
+  }
+
+  .values dd {
+    font-size: 19px;
+  }
+
+  .values dt,
+  .lights dt {
+    font-size: 11px;
+  }
+
+  .lights div {
+    padding-top: 4px;
+  }
+
+  .lights dd {
+    font-size: 11.5px;
+  }
+}

@@ -1,0 +1,19 @@
+.card {
+  overflow: hidden auto;
+}
+
+.card > button {
+  align-self: flex-start;
+  margin-top: 12px;
+}
+
+.link {
+  color: var(--accent-cyan);
+  font-size: 12px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.link:hover {
+  text-decoration: underline;
+}

@@ -1,0 +1,8 @@
+.card {
+  width: 340px;
+}
+
+.card p {
+  margin: 0;
+  color: var(--text-secondary);
+}

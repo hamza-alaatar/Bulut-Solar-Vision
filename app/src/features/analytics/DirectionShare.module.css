@@ -1,0 +1,103 @@
+.aside {
+  color: var(--text-muted);
+  font-size: 11.5px;
+}
+
+.body {
+  flex: 1;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 10px;
+  min-height: 0;
+}
+
+.body svg {
+  width: 158px;
+}
+
+.body circle {
+  fill: none;
+  stroke: rgb(150 185 225 / 0.14);
+}
+
+.body circle:last-of-type {
+  stroke: rgb(150 185 225 / 0.3);
+}
+
+.body path {
+  fill: rgb(201 133 32 / 0.62);
+  stroke: var(--warm);
+  stroke-width: 1;
+}
+
+.body text {
+  fill: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 600;
+  dominant-baseline: central;
+  text-anchor: middle;
+}
+
+.body p {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.body ol {
+  display: grid;
+  gap: 3px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.body li {
+  display: grid;
+  grid-template-columns: 24px 1fr 40px;
+  align-items: center;
+  font-size: 12px;
+}
+
+.body li span {
+  color: var(--text-secondary);
+}
+
+.body li i {
+  height: 5px;
+  min-width: 2px;
+  border-radius: 0 3px 3px 0;
+  background: var(--chart-light);
+}
+
+.body li strong {
+  font-weight: 550;
+  text-align: right;
+}
+
+@media (max-height: 820px), (max-width: 1499px) {
+  .aside {
+    display: none;
+  }
+
+  .body {
+    gap: 6px;
+  }
+
+  .body svg {
+    width: 104px;
+  }
+
+  .body ol {
+    gap: 0;
+  }
+
+  .body li {
+    font-size: 11px;
+  }
+
+  .body li:nth-child(n + 5) {
+    display: none;
+  }
+}

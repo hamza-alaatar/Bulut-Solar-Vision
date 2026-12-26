@@ -1,0 +1,9 @@
+.plot {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.plot :global(.u-cursor-x) {
+  border-right: 1px solid rgb(214 226 240 / 0.5);
+}

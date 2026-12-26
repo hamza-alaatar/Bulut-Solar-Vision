@@ -1,0 +1,72 @@
+# ---------------------------------------------------------------- Secrets
+# Wi-Fi credentials live only in firmware/sensor_node/secrets.h on your computer.
+secrets.h
+!secrets.example.h
+**/wifi_credentials*
+credentials.json
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+# Local connection tests. They contain passwords.
+firmware/ap_test/
+firmware/wifi_test/
+firmware/servo_test/
+
+# ----------------------------------------- Dependencies, builds and caches
+node_modules/
+dist/
+.vite/
+.cache/
+.eslintcache
+*.tsbuildinfo
+
+# ---------------------------------------------------------- Test artifacts
+test-results/
+playwright-report/
+blob-report/
+coverage/
+
+# --------------------------------------------------------- Firmware builds
+firmware/.pio/
+firmware/**/build/
+*.elf
+*.map
+*.bin
+
+# ------------------------------------------------------- Private documents
+# Course material, slide decks and speaker notes stay on disk only.
+sunum/
+sunum-final/
+*.pptx
+*.ppt
+*.docx
+*.doc
+*.pdf
+# Internal phase reports (150 MB of screenshots) and the visual reference
+docs/reports/
+docs/reference/
+# Saved web page and original download
+gunes takip sistemi.html
+gunes takip sistemi_files/
+eAAUMgrU*.jpg
+
+# --------------------------------------------------- Local configuration
+.claude/
+.vscode/
+.idea/
+*.code-workspace
+*.local
+
+# ------------------------------------------------- System and temporary files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+*.tmp
+*.bak
+*.swp
+~$*

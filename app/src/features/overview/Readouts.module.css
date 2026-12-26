@@ -1,0 +1,146 @@
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--surface-1);
+  box-shadow: var(--shadow-card);
+  backdrop-filter: blur(18px);
+  pointer-events: auto;
+}
+
+.grid section {
+  min-width: 0;
+  padding: 11px 14px 14px;
+}
+
+.grid section:nth-child(even) {
+  border-left: 1px solid var(--border-subtle);
+}
+
+.grid section:nth-child(n + 3) {
+  border-top: 1px solid var(--border-subtle);
+}
+
+.grid h2 {
+  margin: 0 0 3px;
+  color: var(--text-muted);
+  font-size: 11.5px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.value {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  white-space: nowrap;
+  margin: 0;
+  font-size: 26px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.value > span + span {
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.track {
+  height: 4px;
+  margin-top: 6px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: rgb(150 185 225 / 0.14);
+}
+
+.track i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #a8631c, var(--warm));
+  transform-origin: left;
+  transition: transform 140ms linear;
+}
+
+.track[data-quality='SATURATED'] i {
+  background: var(--danger);
+}
+
+.grid section {
+  position: relative;
+}
+
+.tracking {
+  margin: 5px 0 0;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.tracking span {
+  display: block;
+  animation: change 300ms ease-out;
+}
+
+.tracking svg {
+  position: absolute;
+  top: 10px;
+  right: 11px;
+  color: var(--text-muted);
+}
+
+.tracking[data-state='moving'] svg,
+.tracking[data-state='aligned'] svg {
+  color: var(--accent-cyan);
+}
+
+.tracking[data-state='limit'] svg,
+.tracking[data-state='on-hold'] svg {
+  color: var(--warm);
+}
+
+@keyframes change {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+@media (max-height: 820px), (max-width: 1499px) {
+  .grid section {
+    padding: 8px 10px 10px;
+  }
+
+  .grid h2 {
+    font-size: 10.5px;
+  }
+
+  .value {
+    font-size: 21px;
+  }
+
+  .tracking {
+    margin-top: 3px;
+    font-size: 12px;
+  }
+
+  .tracking svg {
+    top: 7px;
+    right: 7px;
+  }
+
+  .value {
+    gap: 5px;
+  }
+
+  .value > span + span {
+    font-size: 10.5px;
+    white-space: nowrap;
+  }
+
+  .value > span + span span {
+    display: none;
+  }
+}

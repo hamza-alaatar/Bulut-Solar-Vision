@@ -1,0 +1,45 @@
+.formulas {
+  display: grid;
+  gap: 7px;
+  margin: 14px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-subtle);
+  font-size: 12px;
+}
+
+.formulas > div {
+  display: grid;
+  grid-template-columns: 128px 1fr;
+}
+
+.formulas dt {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-weight: 550;
+}
+
+.formulas dt::before {
+  width: 12px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--power-panel);
+  content: '';
+  transform: translateY(-3px);
+}
+
+.formulas [data-power='predicted'] dt::before {
+  background: var(--power-predicted);
+}
+
+.formulas dd {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+/* Three cards share the small window, so the formulas stay in docs/power-model.md. */
+@media (max-height: 820px), (max-width: 1499px) {
+  .formulas {
+    display: none;
+  }
+}

@@ -1,0 +1,108 @@
+.dial {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+.face {
+  fill: rgb(4 8 14 / 0.55);
+  stroke: var(--border-subtle);
+}
+
+.tick {
+  stroke: rgb(150 185 225 / 0.4);
+  stroke-width: 1;
+}
+
+.tick[data-main='true'] {
+  stroke: var(--text-secondary);
+  stroke-width: 1.4;
+}
+
+.range {
+  fill: none;
+  stroke: rgb(47 211 230 / 0.5);
+  stroke-width: 2;
+}
+
+.letter {
+  fill: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.letter[data-north='true'] {
+  fill: var(--accent-cyan);
+}
+
+.panel rect {
+  fill: var(--accent-cyan);
+}
+
+.panel path {
+  fill: none;
+  stroke: var(--accent-cyan);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.light {
+  opacity: 0;
+  transition: opacity 260ms;
+}
+
+.light[data-known='true'] {
+  opacity: 1;
+}
+
+.light path {
+  fill: rgb(245 169 59 / 0.2);
+}
+
+.light line {
+  stroke: rgb(245 169 59 / 0.55);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 4;
+}
+
+.light circle {
+  fill: #0b1019;
+  stroke: var(--warm);
+  stroke-width: 2.2;
+}
+
+.light circle[data-sun='true'] {
+  fill: var(--warm);
+  stroke: rgb(245 169 59 / 0.35);
+  stroke-width: 6;
+}
+
+.gauge,
+.horizon {
+  fill: none;
+  stroke: var(--border-strong);
+}
+
+.caption {
+  fill: var(--text-muted);
+  font-size: 11.5px;
+  text-anchor: middle;
+}
+
+/* Invisible, but it takes the pointer: dragging it moves the simulated light. */
+.handle {
+  fill: transparent;
+  cursor: grab;
+  touch-action: none;
+}
+
+.handle:active {
+  cursor: grabbing;
+}
+
+.dial:has(.handle:hover) .light circle[data-sun='true'] {
+  stroke: rgb(245 169 59 / 0.6);
+}

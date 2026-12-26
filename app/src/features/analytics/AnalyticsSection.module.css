@@ -1,0 +1,40 @@
+.layout {
+  display: grid;
+  grid-template-columns: 1090px minmax(0, 720px);
+  justify-content: space-between;
+  gap: var(--gap);
+  height: 100%;
+}
+
+.charts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  min-height: 0;
+}
+
+/* The power comparison is the main chart of the page. */
+.charts > :nth-child(2) {
+  flex: 0 0 34%;
+}
+
+.side {
+  align-self: end;
+  display: grid;
+  grid-template: auto 330px / 220px minmax(0, 1fr);
+  gap: var(--gap);
+}
+
+.side > :first-child {
+  grid-column: 1 / -1;
+}
+
+@media (max-height: 820px), (max-width: 1499px) {
+  .layout {
+    grid-template-columns: 790px minmax(0, 1fr);
+  }
+
+  .side {
+    grid-template: auto 226px / 150px minmax(0, 1fr);
+  }
+}

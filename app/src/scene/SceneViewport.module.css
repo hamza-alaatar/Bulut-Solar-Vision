@@ -1,0 +1,72 @@
+.viewport {
+  position: fixed;
+  inset: 0;
+}
+
+.viewport canvas {
+  opacity: 0;
+  transition: opacity 700ms ease-out;
+}
+
+.viewport canvas[data-ready] {
+  opacity: 1;
+}
+
+/* Only visible while the graphics driver compiles, which takes a few seconds on the very first start. */
+.preparing {
+  position: absolute;
+  top: 40%;
+  left: 60%;
+  margin: 0;
+  transform: translate(-50%, -50%);
+  color: var(--text-muted);
+  animation: appear 400ms 500ms ease-out backwards;
+}
+
+.viewport:has(canvas[data-ready]) .preparing,
+.viewport:has(.notice) .preparing {
+  display: none;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+.viewport::after {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(900px 240px at 0 0, rgb(8 11 17 / 0.8), rgb(8 11 17 / 0.45) 45%, transparent 100%),
+    linear-gradient(0deg, rgb(8 11 17 / 0.55), transparent 32%);
+  content: '';
+  pointer-events: none;
+}
+
+.notice {
+  position: absolute;
+  top: 42%;
+  left: 54%;
+  width: 380px;
+  padding: 24px;
+  transform: translate(-50%, -50%);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--surface-popup);
+}
+
+.notice h2 {
+  margin: 0 0 8px;
+  font-size: 18px;
+  font-weight: 550;
+}
+
+.notice p {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.notice button {
+  margin-top: 16px;
+}

@@ -1,0 +1,212 @@
+.quadrants {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+  transition: opacity 240ms;
+}
+
+.quadrants[data-outdated='true'] {
+  opacity: 0.45;
+}
+
+.cell {
+  position: relative;
+  display: flex;
+  gap: 10px;
+  overflow: hidden;
+  padding: 10px;
+  border: 1px solid var(--border-subtle);
+  background: rgb(150 185 225 / 0.04);
+}
+
+/* Warm light that grows with the reading. It comes from the outer corner, like a lamp on that side. */
+.cell::before {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(130% 130% at var(--corner), rgb(255 186 96 / 0.62), rgb(245 150 60 / 0.16) 55%, transparent 82%);
+  content: '';
+  opacity: var(--glow);
+  transition: opacity 160ms linear;
+}
+
+.cell:nth-child(1) { --corner: 0 0; border-radius: var(--radius-md) 0 0 0; }
+.cell:nth-child(2) { --corner: 100% 0; border-radius: 0 var(--radius-md) 0 0; }
+.cell:nth-child(3) { --corner: 0 100%; border-radius: 0 0 0 var(--radius-md); }
+.cell:nth-child(4) { --corner: 100% 100%; border-radius: 0 0 var(--radius-md) 0; }
+
+.cell[data-side='right'] {
+  flex-direction: row-reverse;
+  text-align: right;
+}
+
+.cell > div {
+  position: relative;
+}
+
+.bar {
+  flex: none;
+  width: 4px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: rgb(150 185 225 / 0.16);
+}
+
+.bar i {
+  position: absolute;
+  inset: 0;
+  border-radius: 2px;
+  background: var(--color);
+  transform: scaleY(var(--level));
+  transform-origin: bottom;
+  transition: transform 120ms linear;
+}
+
+.name,
+.value,
+.state {
+  margin: 0;
+  white-space: nowrap;
+}
+
+.name {
+  color: var(--text-secondary);
+  font-size: 11.5px;
+  font-weight: 550;
+}
+
+.name span {
+  margin-inline: 8px;
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.value {
+  font-size: 25px;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+.state {
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.quadrants[data-large='false'] .state span {
+  display: none;
+}
+
+.state[data-problem='true'] {
+  color: var(--warm-text);
+  font-weight: 550;
+}
+
+.balance {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  margin: -21px 0 0 -21px;
+  border: 1px solid var(--border-strong);
+  border-radius: 50%;
+  background:
+    linear-gradient(var(--border-subtle), var(--border-subtle)) center / 1px 100% no-repeat,
+    linear-gradient(var(--border-subtle), var(--border-subtle)) center / 100% 1px no-repeat,
+    #0a0f18;
+}
+
+.balance i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--text-muted);
+  transition: transform 160ms linear, background 200ms;
+}
+
+.balance[data-active='true'] i {
+  background: var(--warm);
+  box-shadow: 0 0 12px rgb(245 169 59 / 0.8);
+}
+
+.quadrants[data-large='true'] .cell {
+  padding: 18px 14px;
+}
+
+.quadrants[data-large='true'] .value {
+  font-size: 38px;
+  font-weight: 400;
+}
+
+.quadrants[data-large='true'] .name,
+.quadrants[data-large='true'] .state {
+  font-size: 12.5px;
+}
+
+.quadrants[data-large='true'] .balance {
+  width: 62px;
+  height: 62px;
+  margin: -31px 0 0 -31px;
+}
+
+.quadrants[data-large='true'] .balance i {
+  width: 14px;
+  height: 14px;
+}
+
+@media (max-height: 820px), (max-width: 1499px) {
+  .cell {
+    gap: 7px;
+    padding: 6px 7px;
+  }
+
+  .name {
+    font-size: 11px;
+  }
+
+  .value {
+    font-size: 21px;
+  }
+
+  .state {
+    font-size: 10.5px;
+  }
+
+  .balance {
+    width: 32px;
+    height: 32px;
+    margin: -16px 0 0 -16px;
+  }
+
+  .balance i {
+    width: 8px;
+    height: 8px;
+  }
+
+  .quadrants[data-large='true'] .cell {
+    padding: 11px 10px;
+  }
+
+  .quadrants[data-large='true'] .value {
+    font-size: 28px;
+  }
+
+  .quadrants[data-large='true'] .name,
+  .quadrants[data-large='true'] .state {
+    font-size: 11px;
+  }
+
+  .quadrants[data-large='true'] .balance {
+    width: 44px;
+    height: 44px;
+    margin: -22px 0 0 -22px;
+  }
+
+  .quadrants[data-large='true'] .balance i {
+    width: 10px;
+    height: 10px;
+  }
+}

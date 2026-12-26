@@ -1,0 +1,69 @@
+import { isLowPowerRenderer } from './webgl';
+
+export const QUALITY_SETTINGS = [
+  { id: 'auto', label: 'Automatic' },
+  { id: 'ultra', label: 'Ultra' },
+  { id: 'high', label: 'High' },
+  { id: 'balanced', label: 'Balanced' },
+] as const;
+
+export type QualitySetting = (typeof QUALITY_SETTINGS)[number]['id'];
+export type QualityLevel = Exclude<QualitySetting, 'auto'>;
+
+export interface QualityProfile {
+  /** Rendered pixels per CSS pixel: at least `min`, at most `max`, otherwise the value of the display. */
+  pixelRatio: { min: number; max: number };
+  /** Samples per pixel for edge smoothing. */
+  samples: number;
+  shadowMapSize: number;
+  /** Resolution of the ambient occlusion relative to the picture. 0 turns it off. */
+  ambientOcclusion: number;
+  bloom: boolean;
+}
+
+export const QUALITY: Record<QualityLevel, QualityProfile> = {
+  ultra: { pixelRatio: { min: 1.5, max: 2 }, samples: 4, shadowMapSize: 4096, ambientOcclusion: 0.75, bloom: true },
+  high: { pixelRatio: { min: 1, max: 1.5 }, samples: 4, shadowMapSize: 4096, ambientOcclusion: 1, bloom: true },
+  balanced: { pixelRatio: { min: 1, max: 1 }, samples: 2, shadowMapSize: 2048, ambientOcclusion: 0, bloom: false },
+};
+
+/** Automatic starts integrated and software graphics on Balanced. */
+export const resolveQuality = (setting: QualitySetting, renderer: string | null): QualityLevel =>
+  setting === 'auto' ? (renderer === null || isLowPowerRenderer(renderer) ? 'balanced' : 'high') : setting;
+
+export const basePixelRatio = ({ pixelRatio }: QualityProfile, display: number): number => Math.min(pixelRatio.max, Math.max(pixelRatio.min, display));
+
+const SCALES = [1, 0.85, 0.7] as const;
+/** Slower than about 48 frames per second. */
+const SLOW_FRAME_MS = 21;
+const SLOW_SECONDS = 3;
+/** Browsers draw covered windows about once per second. That says nothing about the graphics card. */
+const THROTTLED_FRAME_MS = 400;
+
+/**
+ * Lowers the resolution in two small steps when the graphics card cannot keep
+ * up for several seconds. It never raises it again by itself, because switching
+ * back and forth would be more disturbing than a slightly softer picture.
+ */
+export class AdaptiveResolution {
+  private step = 0;
+  private slowFor = 0;
+
+  get scale(): number {
+    return SCALES[this.step] ?? 1;
+  }
+
+  reset(): void {
+    this.step = 0;
+    this.slowFor = 0;
+  }
+
+  /** @returns true when the scale changed. */
+  observe(averageFrameMs: number, overSeconds: number): boolean {
+    this.slowFor = averageFrameMs > SLOW_FRAME_MS && averageFrameMs < THROTTLED_FRAME_MS ? this.slowFor + overSeconds : 0;
+    if (this.slowFor < SLOW_SECONDS || this.step >= SCALES.length - 1) return false;
+    this.step += 1;
+    this.slowFor = 0;
+    return true;
+  }
+}

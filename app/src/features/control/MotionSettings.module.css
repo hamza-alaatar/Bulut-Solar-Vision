@@ -1,0 +1,18 @@
+.settings {
+  display: grid;
+  gap: 15px;
+}
+
+.settings > button {
+  justify-self: start;
+}
+
+@media (max-height: 820px) {
+  .settings {
+    gap: 8px;
+  }
+
+  .settings > button {
+    min-height: 30px;
+  }
+}

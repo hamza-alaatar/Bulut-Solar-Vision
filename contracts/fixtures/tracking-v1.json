@@ -1,0 +1,872 @@
+{
+  "description": "Shared by the TypeScript app and the future ESP32 firmware. Steps run in order and carry the hysteresis state forward. Calibration values are examples, not measurements of the prototype.",
+  "channelOrder": ["TL", "TR", "BL", "BR"],
+  "tolerance": 1e-06,
+  "cases": [
+    {
+      "name": "balanced light gives zero error",
+      "config": {
+        "calibration": {
+          "dark": [0, 0, 0, 0],
+          "reference": [1023, 1023, 1023, 1023],
+          "verified": false
+        },
+        "sign": {
+          "h": 1,
+          "v": 1
+        },
+        "deadband": {
+          "hold": 0.03,
+          "release": 0.06
+        },
+        "lowLight": {
+          "enter": 0.04,
+          "exit": 0.06
+        },
+        "saturationMargin": 8
+      },
+      "steps": [
+        {
+          "ldr": [640, 640, 640, 640],
+          "expect": {
+            "quality": "OK",
+            "saturated": [],
+            "error": {
+              "h": 0.0,
+              "v": 0.0
+            },
+            "state": {
+              "activeH": false,
+              "activeV": false,
+              "lowLight": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "light from the left is negative h",
+      "config": {
+        "calibration": {
+          "dark": [0, 0, 0, 0],
+          "reference": [1023, 1023, 1023, 1023],
+          "verified": false
+        },
+        "sign": {
+          "h": 1,
+          "v": 1
+        },
+        "deadband": {
+          "hold": 0.03,
+          "release": 0.06
+        },
+        "lowLight": {
+          "enter": 0.04,
+          "exit": 0.06
+        },
+        "saturationMargin": 8
+      },
+      "steps": [
+        {
+          "ldr": [780, 420, 780, 420],
+          "expect": {
+            "quality": "OK",
+            "saturated": [],
+            "error": {
+              "h": -0.3,
+              "v": 0.0
+            },
+            "state": {
+              "activeH": true,
+              "activeV": false,
+              "lowLight": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "light from the right is positive h",
+      "config": {
+        "calibration": {
+          "dark": [0, 0, 0, 0],
+          "reference": [1023, 1023, 1023, 1023],
+          "verified": false
+        },
+        "sign": {
+          "h": 1,
+          "v": 1
+        },
+        "deadband": {
+          "hold": 0.03,
+          "release": 0.06
+        },
+        "lowLight": {
+          "enter": 0.04,
+          "exit": 0.06
+        },
+        "saturationMargin": 8
+      },
+      "steps": [
+        {
+          "ldr": [420, 780, 420, 780],
+          "expect": {
+            "quality": "OK",
+            "saturated": [],
+            "error": {
+              "h": 0.3,
+              "v": 0.0
+            },
+            "state": {
+              "activeH": true,
+              "activeV": false,
+              "lowLight": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "light from above is positive v",
+      "config": {
+        "calibration": {
+          "dark": [0, 0, 0, 0],
+          "reference": [1023, 1023, 1023, 1023],
+          "verified": false
+        },
+        "sign": {
+          "h": 1,
+          "v": 1
+        },
+        "deadband": {
+          "hold": 0.03,
+          "release": 0.06
+        },
+        "lowLight": {
+          "enter": 0.04,
+          "exit": 0.06
+        },
+        "saturationMargin": 8
+      },
+      "steps": [
+        {
+          "ldr": [780, 780, 420, 420],
+          "expect": {
+            "quality": "OK",
+            "saturated": [],
+            "error": {
+              "h": 0.0,
+              "v": 0.3
+            },
+            "state": {
+              "activeH": false,
+              "activeV": true,
+              "lowLight": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "light from below is negative v",
+      "config": {
+        "calibration": {
+          "dark": [0, 0, 0, 0],
+          "reference": [1023, 1023, 1023, 1023],
+          "verified": false
+        },
+        "sign": {
+          "h": 1,
+          "v": 1
+        },
+        "deadband": {
+          "hold": 0.03,
+          "release": 0.06
+        },
+        "lowLight": {
+          "enter": 0.04,
+          "exit": 0.06
+        },
+        "saturationMargin": 8
+      },
+      "steps": [
+        {
+          "ldr": [420, 420, 780, 780],
+          "expect": {
+            "quality": "OK",
+            "saturated": [],
+            "error": {
+              "h": 0.0,
+              "v": -0.3
+            },
+            "state": {
+              "activeH": false,
+              "activeV": true,
+              "lowLight": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "protocol example packet",
+      "config": {
+        "calibration": {
+          "dark": [0, 0, 0, 0],
+          "reference": [1023, 1023, 1023, 1023],
+          "verified": false
+        },
+        "sign": {
+          "h": 1,
+          "v": 1
+        },
+        "deadband": {
+          "hold": 0.03,
+          "release": 0.06
+        },
+        "lowLight": {
+          "enter": 0.04,
+          "exit": 0.06
+        },
+        "saturationMargin": 8
+      },
+      "steps": [
+        {
+          "ldr": [850, 320, 790, 310],
+          "expect": {
+            "quality": "OK",
+            "saturated": [],
+            "error": {
+              "h": -0.444933921,
+              "v": 0.030837004
+            },
+            "state": {
+              "activeH": true,
+              "activeV": false,
+              "lowLight": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "light from the upper right corner",
+      "config": {
+        "calibration": {
+          "dark": [0, 0, 0, 0],
+          "reference": [1023, 1023, 1023, 1023],
+          "verified": false
+        },
+        "sign": {
+          "h": 1,
+          "v": 1
+        },
+        "deadband": {
+          "hold": 0.03,
+          "release": 0.06
+        },
+        "lowLight": {
+          "enter": 0.04,
+          "exit": 0.06
+        },
+        "saturationMargin": 8
+      },
+      "steps": [
+        {
+          "ldr": [600, 900, 400, 600],
+          "expect": {
+            "quality": "OK",
+            "saturated": [],
+            "error": {
+              "h": 0.2,
+              "v": 0.2
+            },
+            "state": {
+              "activeH": true,
+              "activeV": true,
+              "lowLight": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "mirrored mounting flips both axes",
+      "config": {
+        "calibration": {
+          "dark": [0, 0, 0, 0],
+          "reference": [1023, 1023, 1023, 1023],
+          "verified": false
+        },
+        "sign": {
+          "h": -1,
+          "v": -1
+        },
+        "deadband": {
+          "hold": 0.03,
+          "release": 0.06
+        },
+        "lowLight": {
+          "enter": 0.04,
+          "exit": 0.06
+        },
+        "saturationMargin": 8
+      },
+      "steps": [
+        {
+          "ldr": [600, 900, 400, 600],
+          "expect": {
+            "quality": "OK",
+            "saturated": [],
+            "error": {
+              "h": -0.2,
+              "v": -0.2
+            },
+            "state": {
+              "activeH": true,
+              "activeV": true,
+              "lowLight": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "per sensor calibration removes offsets",
+      "config": {
+        "calibration": {
+          "dark": [10, 20, 30, 40],
+          "reference": [910, 820, 930, 840],
+          "verified": false
+        },
+        "sign": {
+          "h": 1,
+          "v": 1
+        },
+        "deadband": {
+          "hold": 0.03,
+          "release": 0.06
+        },
+        "lowLight": {
+          "enter": 0.04,
+          "exit": 0.06
+        },
+        "saturationMargin": 8
+      },
+      "steps": [
+        {
+          "ldr": [460, 420, 480, 440],
+          "expect": {
+            "quality": "OK",
+            "saturated": [],
+            "error": {
+              "h": 0.0,
+              "v": 0.0
+            },
+            "state": {
+              "activeH": false,
+              "activeV": false,
+              "lowLight": false
+            }
+          }
+        },
+        {
+          "ldr": [460, 620, 480, 640],
+          "expect": {
+            "quality": "OK",
+            "saturated": [],
+            "error": {
+              "h": 0.2,
+              "v": 0.0
+            },
+            "state": {
+              "activeH": true,
+              "activeV": false,
+              "lowLight": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "inverted divider: brighter means lower raw value",
+      "config": {
+        "calibration": {
+          "dark": [1000, 1000, 1000, 1000],
+          "reference": [100, 100, 100, 100],
+          "verified": false
+        },
+        "sign": {
+          "h": 1,
+          "v": 1
+        },
+        "deadband": {
+          "hold": 0.03,
+          "release": 0.06
+        },
+        "lowLight": {
+          "enter": 0.04,
+          "exit": 0.06
+        },
+        "saturationMargin": 8
+      },
+      "steps": [
+        {
+          "ldr": [800, 300, 800, 300],
+          "expect": {
+            "quality": "OK",
+            "saturated": [],
+            "error": {
+              "h": 0.555555556,
+              "v": 0.0
+            },
+            "state": {
+              "activeH": true,
+              "activeV": false,
+              "lowLight": false
+            }
+          }
+        },
+        {
+          "ldr": [5, 5, 5, 5],
+          "expect": {
+            "quality": "SATURATED",
+            "saturated": [0, 1, 2, 3],
+            "error": null,
+            "state": {
+              "activeH": false,
+              "activeV": false,
+              "lowLight": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "hysteresis: start above release, stop at hold",
+      "config": {
+        "calibration": {
+          "dark": [0, 0, 0, 0],
+          "reference": [1023, 1023, 1023, 1023],
+          "verified": false
+        },
+        "sign": {
+          "h": 1,
+          "v": 1
+        },
+        "deadband": {
+          "hold": 0.03,
+          "release": 0.06
+        },
+        "lowLight": {
+          "enter": 0.04,
+          "exit": 0.06
+        },
+        "saturationMargin": 8
+      },
+      "steps": [
+        {
+          "ldr": [500, 540, 500, 540],
+          "expect": {
+            "quality": "OK",
+            "saturated": [],
+            "error": {
+              "h": 0.038461538,
+              "v": 0.0
+            },
+            "state": {
+              "activeH": false,
+              "activeV": false,
+              "lowLight": false
+            }
+          }
+        },
+        {
+          "ldr": [500, 570, 500, 570],
+          "expect": {
+            "quality": "OK",
+            "saturated": [],
+            "error": {
+              "h": 0.065420561,
+              "v": 0.0
+            },
+            "state": {
+              "activeH": true,
+              "activeV": false,
+              "lowLight": false
+            }
+          }
+        },
+        {
+          "ldr": [500, 540, 500, 540],
+          "expect": {
+            "quality": "OK",
+            "saturated": [],
+            "error": {
+              "h": 0.038461538,
+              "v": 0.0
+            },
+            "state": {
+              "activeH": true,
+              "activeV": false,
+              "lowLight": false
+            }
+          }
+        },
+        {
+          "ldr": [500, 525, 500, 525],
+          "expect": {
+            "quality": "OK",
+            "saturated": [],
+            "error": {
+              "h": 0.024390244,
+              "v": 0.0
+            },
+            "state": {
+              "activeH": false,
+              "activeV": false,
+              "lowLight": false
+            }
+          }
+        },
+        {
+          "ldr": [500, 540, 500, 540],
+          "expect": {
+            "quality": "OK",
+            "saturated": [],
+            "error": {
+              "h": 0.038461538,
+              "v": 0.0
+            },
+            "state": {
+              "activeH": false,
+              "activeV": false,
+              "lowLight": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "low light holds and needs more light to leave",
+      "config": {
+        "calibration": {
+          "dark": [0, 0, 0, 0],
+          "reference": [1023, 1023, 1023, 1023],
+          "verified": false
+        },
+        "sign": {
+          "h": 1,
+          "v": 1
+        },
+        "deadband": {
+          "hold": 0.03,
+          "release": 0.06
+        },
+        "lowLight": {
+          "enter": 0.04,
+          "exit": 0.06
+        },
+        "saturationMargin": 8
+      },
+      "steps": [
+        {
+          "ldr": [14, 14, 14, 14],
+          "expect": {
+            "quality": "LOW_LIGHT",
+            "saturated": [],
+            "error": null,
+            "state": {
+              "activeH": false,
+              "activeV": false,
+              "lowLight": true
+            }
+          }
+        },
+        {
+          "ldr": [50, 50, 50, 50],
+          "expect": {
+            "quality": "LOW_LIGHT",
+            "saturated": [],
+            "error": null,
+            "state": {
+              "activeH": false,
+              "activeV": false,
+              "lowLight": true
+            }
+          }
+        },
+        {
+          "ldr": [70, 70, 70, 70],
+          "expect": {
+            "quality": "OK",
+            "saturated": [],
+            "error": {
+              "h": 0.0,
+              "v": 0.0
+            },
+            "state": {
+              "activeH": false,
+              "activeV": false,
+              "lowLight": false
+            }
+          }
+        },
+        {
+          "ldr": [50, 50, 50, 50],
+          "expect": {
+            "quality": "OK",
+            "saturated": [],
+            "error": {
+              "h": 0.0,
+              "v": 0.0
+            },
+            "state": {
+              "activeH": false,
+              "activeV": false,
+              "lowLight": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "darkness is not perfect alignment",
+      "config": {
+        "calibration": {
+          "dark": [0, 0, 0, 0],
+          "reference": [1023, 1023, 1023, 1023],
+          "verified": false
+        },
+        "sign": {
+          "h": 1,
+          "v": 1
+        },
+        "deadband": {
+          "hold": 0.03,
+          "release": 0.06
+        },
+        "lowLight": {
+          "enter": 0.04,
+          "exit": 0.06
+        },
+        "saturationMargin": 8
+      },
+      "steps": [
+        {
+          "ldr": [0, 0, 0, 0],
+          "expect": {
+            "quality": "LOW_LIGHT",
+            "saturated": [],
+            "error": null,
+            "state": {
+              "activeH": false,
+              "activeV": false,
+              "lowLight": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "all sensors saturated has no direction",
+      "config": {
+        "calibration": {
+          "dark": [0, 0, 0, 0],
+          "reference": [1023, 1023, 1023, 1023],
+          "verified": false
+        },
+        "sign": {
+          "h": 1,
+          "v": 1
+        },
+        "deadband": {
+          "hold": 0.03,
+          "release": 0.06
+        },
+        "lowLight": {
+          "enter": 0.04,
+          "exit": 0.06
+        },
+        "saturationMargin": 8
+      },
+      "steps": [
+        {
+          "ldr": [1023, 1020, 1016, 1015],
+          "expect": {
+            "quality": "SATURATED",
+            "saturated": [0, 1, 2, 3],
+            "error": null,
+            "state": {
+              "activeH": false,
+              "activeV": false,
+              "lowLight": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "partly saturated keeps the direction",
+      "config": {
+        "calibration": {
+          "dark": [0, 0, 0, 0],
+          "reference": [1023, 1023, 1023, 1023],
+          "verified": false
+        },
+        "sign": {
+          "h": 1,
+          "v": 1
+        },
+        "deadband": {
+          "hold": 0.03,
+          "release": 0.06
+        },
+        "lowLight": {
+          "enter": 0.04,
+          "exit": 0.06
+        },
+        "saturationMargin": 8
+      },
+      "steps": [
+        {
+          "ldr": [1023, 600, 1023, 600],
+          "expect": {
+            "quality": "OK",
+            "saturated": [0, 2],
+            "error": {
+              "h": -0.260628466,
+              "v": 0.0
+            },
+            "state": {
+              "activeH": true,
+              "activeV": false,
+              "lowLight": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "missing reading is invalid, not zero",
+      "config": {
+        "calibration": {
+          "dark": [0, 0, 0, 0],
+          "reference": [1023, 1023, 1023, 1023],
+          "verified": false
+        },
+        "sign": {
+          "h": 1,
+          "v": 1
+        },
+        "deadband": {
+          "hold": 0.03,
+          "release": 0.06
+        },
+        "lowLight": {
+          "enter": 0.04,
+          "exit": 0.06
+        },
+        "saturationMargin": 8
+      },
+      "steps": [
+        {
+          "ldr": [420, 780, 420, 780],
+          "expect": {
+            "quality": "OK",
+            "saturated": [],
+            "error": {
+              "h": 0.3,
+              "v": 0.0
+            },
+            "state": {
+              "activeH": true,
+              "activeV": false,
+              "lowLight": false
+            }
+          }
+        },
+        {
+          "ldr": [420, null, 420, 780],
+          "expect": {
+            "quality": "INVALID",
+            "saturated": [],
+            "error": null,
+            "state": {
+              "activeH": false,
+              "activeV": false,
+              "lowLight": false
+            }
+          }
+        },
+        {
+          "ldr": [420, 780, 420, 780],
+          "expect": {
+            "quality": "OK",
+            "saturated": [],
+            "error": {
+              "h": 0.3,
+              "v": 0.0
+            },
+            "state": {
+              "activeH": true,
+              "activeV": false,
+              "lowLight": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "out of range reading is invalid",
+      "config": {
+        "calibration": {
+          "dark": [0, 0, 0, 0],
+          "reference": [1023, 1023, 1023, 1023],
+          "verified": false
+        },
+        "sign": {
+          "h": 1,
+          "v": 1
+        },
+        "deadband": {
+          "hold": 0.03,
+          "release": 0.06
+        },
+        "lowLight": {
+          "enter": 0.04,
+          "exit": 0.06
+        },
+        "saturationMargin": 8
+      },
+      "steps": [
+        {
+          "ldr": [420, 1024, 420, 780],
+          "expect": {
+            "quality": "INVALID",
+            "saturated": [],
+            "error": null,
+            "state": {
+              "activeH": false,
+              "activeV": false,
+              "lowLight": false
+            }
+          }
+        },
+        {
+          "ldr": [420, -1, 420, 780],
+          "expect": {
+            "quality": "INVALID",
+            "saturated": [],
+            "error": null,
+            "state": {
+              "activeH": false,
+              "activeV": false,
+              "lowLight": false
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

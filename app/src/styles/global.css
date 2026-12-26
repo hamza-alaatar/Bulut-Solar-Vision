@@ -1,0 +1,90 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  overflow: hidden;
+  background:
+    radial-gradient(620px 460px at 88% 4%, rgb(255 176 88 / 0.26), rgb(214 122 58 / 0.09) 52%, transparent 74%),
+    radial-gradient(1100px 760px at 58% 46%, #162032, transparent 72%),
+    linear-gradient(160deg, #0f1521, var(--bg-canvas) 62%);
+  color: var(--text-primary);
+  font: 400 13px/1.45 'Inter Variable', system-ui, sans-serif;
+  font-feature-settings: 'tnum', 'cv05', 'ss03';
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+select {
+  color: inherit;
+  font: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-cyan);
+  outline-offset: 2px;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 34px;
+  padding: 0 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface-field);
+  color: var(--text-primary);
+  font-weight: 550;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 160ms, border-color 160ms, color 160ms;
+}
+
+.button:hover:enabled,
+a.button:hover {
+  border-color: rgb(47 211 230 / 0.65);
+  background: rgb(47 211 230 / 0.1);
+}
+
+.button[data-primary='true'] {
+  border-color: rgb(47 211 230 / 0.55);
+  background: rgb(47 211 230 / 0.16);
+  color: #d9f9fd;
+}
+
+.button:disabled {
+  color: var(--text-muted);
+  opacity: 0.6;
+  cursor: default;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

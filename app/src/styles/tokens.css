@@ -1,0 +1,56 @@
+/* Base colours were sampled from docs/reference/reference.jpg and moved towards midnight blue. */
+:root {
+  --bg-canvas: #080b11;
+  --bg-raised: #101622;
+  --surface-1: rgb(11 16 25 / 0.76);
+  --surface-2: rgb(150 185 225 / 0.055);
+  --surface-3: rgb(150 185 225 / 0.1);
+  --surface-field: rgb(4 7 12 / 0.7);
+  --surface-popup: rgb(20 28 42 / 0.96);
+  --border-subtle: rgb(150 185 225 / 0.13);
+  --border-strong: rgb(150 185 225 / 0.28);
+  --text-primary: #f1f5fa;
+  --text-secondary: #b7c3d2;
+  --text-muted: #8c9bae;
+  --accent-cyan: #2fd3e6;
+  --accent-blue: #5a93ff;
+  --warm: #f5a93b;
+  --warm-text: #ffc56e;
+  --danger: #ff6470;
+  --good: #35d0a5;
+
+  /* Validated for colour vision deficiency on --bg-raised. The order is fixed: LDR 01 to 04. */
+  --ldr-1: #18b5a8;
+  --ldr-2: #d98a1f;
+  --ldr-3: #5b6cf5;
+  --ldr-4: #b8408c;
+  /* Same check. The farm is always cyan and the light always amber. */
+  --chart-farm: #1fa8bd;
+  --chart-light: #c98520;
+  --chart-horizontal: #6d9f3a;
+  --chart-vertical: #b57be0;
+  --chart-link: #4c86f0;
+  /* Requested colours, brighter than the others on purpose. They pass the same check for colour vision and contrast. */
+  --power-panel: #2fd3e6;
+  --power-predicted: #ffc83d;
+
+  --radius-sm: 5px;
+  --radius-md: 7px;
+  --radius-lg: 10px;
+  --shadow-card: 0 16px 44px rgb(0 0 0 / 0.36), inset 0 1px 0 rgb(255 255 255 / 0.045);
+  --rail: 76px;
+  --edge: 20px;
+  --gap: 14px;
+  --column: 300px;
+  --dock: 216px;
+}
+
+@media (max-height: 820px), (max-width: 1499px) {
+  :root {
+    --rail: 72px;
+    --edge: 14px;
+    --gap: 10px;
+    --column: 232px;
+    --dock: 176px;
+  }
+}

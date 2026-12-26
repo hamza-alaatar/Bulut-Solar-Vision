@@ -1,0 +1,137 @@
+{
+  "description": "Raw text frames. Every implementation must accept the first list and reject the second.",
+  "valid": [
+    {
+      "name": "protocol example",
+      "raw": "{\"v\": 1, \"type\": \"telemetry\", \"boot\": \"device-001\", \"seq\": 120, \"up\": 6000, \"ldr\": [850, 320, 790, 310], \"status\": \"OK\", \"faults\": []}"
+    },
+    {
+      "name": "range limits",
+      "raw": "{\"v\": 1, \"type\": \"telemetry\", \"boot\": \"device-001\", \"seq\": 120, \"up\": 6000, \"ldr\": [0, 1023, 0, 1023], \"status\": \"OK\", \"faults\": []}"
+    },
+    {
+      "name": "unreadable sensor is null",
+      "raw": "{\"v\": 1, \"type\": \"telemetry\", \"boot\": \"device-001\", \"seq\": 120, \"up\": 6000, \"ldr\": [850, null, 790, 310], \"status\": \"FAULT\", \"faults\": [\"SENSOR_STUCK\"]}"
+    },
+    {
+      "name": "unknown extra field is ignored",
+      "raw": "{\"v\": 1, \"type\": \"telemetry\", \"boot\": \"device-001\", \"seq\": 120, \"up\": 6000, \"ldr\": [850, 320, 790, 310], \"status\": \"OK\", \"faults\": [], \"rssi\": -61}"
+    },
+    {
+      "name": "hello",
+      "raw": "{\"v\": 1, \"type\": \"hello\", \"boot\": \"device-001\", \"fw\": \"0.1.0\"}"
+    }
+  ],
+  "invalid": [
+    {
+      "name": "not JSON",
+      "raw": "{\"v\":1,",
+      "reason": "invalid-json"
+    },
+    {
+      "name": "empty text",
+      "raw": "",
+      "reason": "invalid-json"
+    },
+    {
+      "name": "JSON array",
+      "raw": "[1,2,3]",
+      "reason": "invalid-fields"
+    },
+    {
+      "name": "JSON null",
+      "raw": "null",
+      "reason": "invalid-fields"
+    },
+    {
+      "name": "wrong version",
+      "raw": "{\"v\": 2, \"type\": \"telemetry\", \"boot\": \"device-001\", \"seq\": 120, \"up\": 6000, \"ldr\": [850, 320, 790, 310], \"status\": \"OK\", \"faults\": []}",
+      "reason": "unsupported-version"
+    },
+    {
+      "name": "version as text",
+      "raw": "{\"v\": \"1\", \"type\": \"telemetry\", \"boot\": \"device-001\", \"seq\": 120, \"up\": 6000, \"ldr\": [850, 320, 790, 310], \"status\": \"OK\", \"faults\": []}",
+      "reason": "unsupported-version"
+    },
+    {
+      "name": "missing version",
+      "raw": "{\"type\": \"telemetry\", \"boot\": \"device-001\", \"seq\": 120, \"up\": 6000, \"ldr\": [850, 320, 790, 310], \"status\": \"OK\", \"faults\": []}",
+      "reason": "unsupported-version"
+    },
+    {
+      "name": "unknown type",
+      "raw": "{\"v\": 1, \"type\": \"servo\", \"boot\": \"device-001\", \"seq\": 120, \"up\": 6000, \"ldr\": [850, 320, 790, 310], \"status\": \"OK\", \"faults\": []}",
+      "reason": "unsupported-type"
+    },
+    {
+      "name": "reading above 1023",
+      "raw": "{\"v\": 1, \"type\": \"telemetry\", \"boot\": \"device-001\", \"seq\": 120, \"up\": 6000, \"ldr\": [850, 1024, 790, 310], \"status\": \"OK\", \"faults\": []}",
+      "reason": "invalid-fields"
+    },
+    {
+      "name": "negative reading",
+      "raw": "{\"v\": 1, \"type\": \"telemetry\", \"boot\": \"device-001\", \"seq\": 120, \"up\": 6000, \"ldr\": [850, -1, 790, 310], \"status\": \"OK\", \"faults\": []}",
+      "reason": "invalid-fields"
+    },
+    {
+      "name": "fractional reading",
+      "raw": "{\"v\": 1, \"type\": \"telemetry\", \"boot\": \"device-001\", \"seq\": 120, \"up\": 6000, \"ldr\": [850, 320.5, 790, 310], \"status\": \"OK\", \"faults\": []}",
+      "reason": "invalid-fields"
+    },
+    {
+      "name": "reading as text",
+      "raw": "{\"v\": 1, \"type\": \"telemetry\", \"boot\": \"device-001\", \"seq\": 120, \"up\": 6000, \"ldr\": [\"850\", 320, 790, 310], \"status\": \"OK\", \"faults\": []}",
+      "reason": "invalid-fields"
+    },
+    {
+      "name": "three readings",
+      "raw": "{\"v\": 1, \"type\": \"telemetry\", \"boot\": \"device-001\", \"seq\": 120, \"up\": 6000, \"ldr\": [850, 320, 790], \"status\": \"OK\", \"faults\": []}",
+      "reason": "invalid-fields"
+    },
+    {
+      "name": "five readings",
+      "raw": "{\"v\": 1, \"type\": \"telemetry\", \"boot\": \"device-001\", \"seq\": 120, \"up\": 6000, \"ldr\": [850, 320, 790, 310, 5], \"status\": \"OK\", \"faults\": []}",
+      "reason": "invalid-fields"
+    },
+    {
+      "name": "missing readings",
+      "raw": "{\"v\": 1, \"type\": \"telemetry\", \"boot\": \"device-001\", \"seq\": 120, \"up\": 6000, \"status\": \"OK\", \"faults\": []}",
+      "reason": "invalid-fields"
+    },
+    {
+      "name": "missing boot id",
+      "raw": "{\"v\": 1, \"type\": \"telemetry\", \"seq\": 120, \"up\": 6000, \"ldr\": [850, 320, 790, 310], \"status\": \"OK\", \"faults\": []}",
+      "reason": "invalid-fields"
+    },
+    {
+      "name": "empty boot id",
+      "raw": "{\"v\": 1, \"type\": \"telemetry\", \"boot\": \"\", \"seq\": 120, \"up\": 6000, \"ldr\": [850, 320, 790, 310], \"status\": \"OK\", \"faults\": []}",
+      "reason": "invalid-fields"
+    },
+    {
+      "name": "negative sequence",
+      "raw": "{\"v\": 1, \"type\": \"telemetry\", \"boot\": \"device-001\", \"seq\": -1, \"up\": 6000, \"ldr\": [850, 320, 790, 310], \"status\": \"OK\", \"faults\": []}",
+      "reason": "invalid-fields"
+    },
+    {
+      "name": "fractional uptime",
+      "raw": "{\"v\": 1, \"type\": \"telemetry\", \"boot\": \"device-001\", \"seq\": 120, \"up\": 1.5, \"ldr\": [850, 320, 790, 310], \"status\": \"OK\", \"faults\": []}",
+      "reason": "invalid-fields"
+    },
+    {
+      "name": "unknown status",
+      "raw": "{\"v\": 1, \"type\": \"telemetry\", \"boot\": \"device-001\", \"seq\": 120, \"up\": 6000, \"ldr\": [850, 320, 790, 310], \"status\": \"GREAT\", \"faults\": []}",
+      "reason": "invalid-fields"
+    },
+    {
+      "name": "faults not a list",
+      "raw": "{\"v\": 1, \"type\": \"telemetry\", \"boot\": \"device-001\", \"seq\": 120, \"up\": 6000, \"ldr\": [850, 320, 790, 310], \"status\": \"OK\", \"faults\": \"NONE\"}",
+      "reason": "invalid-fields"
+    },
+    {
+      "name": "oversized packet",
+      "raw": "{\"v\": 1, \"type\": \"telemetry\", \"boot\": \"device-001\", \"seq\": 120, \"up\": 6000, \"ldr\": [850, 320, 790, 310], \"status\": \"OK\", \"faults\": [], \"note\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}",
+      "reason": "too-large"
+    }
+  ]
+}
